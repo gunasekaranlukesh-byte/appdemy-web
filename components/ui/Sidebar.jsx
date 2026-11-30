@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
 import {
   Home, BookOpen, HelpCircle, Brain, BarChart2,
-  Users, FileText, Settings, Video, Shield, Layers
+  Users, FileText, Settings, Video, Shield, Layers, CreditCard, Activity
 } from 'lucide-react'
 
 const NAV_ITEMS = {
@@ -15,6 +15,7 @@ const NAV_ITEMS = {
     { href: '/quizzes', icon: FileText, label: 'quizzes' },
     { href: '/doubts', icon: HelpCircle, label: 'doubts' },
     { href: '/focus', icon: Brain, label: 'concentration' },
+    { href: '/pricing', icon: CreditCard, label: 'pricing' },
   ],
   teacher: [
     { href: '/dashboard', icon: Home, label: 'dashboard' },
@@ -32,6 +33,7 @@ const NAV_ITEMS = {
     { href: '/admin/users', icon: Users, label: 'users' },
     { href: '/admin/analytics', icon: BarChart2, label: 'analytics' },
     { href: '/admin/revenue', icon: Layers, label: 'revenue' },
+    { href: '/admin/content', icon: Video, label: 'content' },
     { href: '/admin/settings', icon: Settings, label: 'settings' },
   ],
   content_mgr: [
@@ -44,7 +46,9 @@ const NAV_ITEMS = {
     { href: '/admin/content', icon: Layers, label: 'content' },
     { href: '/admin/users', icon: Users, label: 'users' },
     { href: '/admin/analytics', icon: BarChart2, label: 'analytics' },
-    { href: '/super-admin/system', icon: Shield, label: 'platformHealth' },
+    { href: '/admin/revenue', icon: CreditCard, label: 'revenue' },
+    { href: '/content-mgr/review', icon: Shield, label: 'pendingReview' },
+    { href: '/super-admin/system', icon: Activity, label: 'platformHealth' },
     { href: '/admin/settings', icon: Settings, label: 'settings' },
   ],
 }
@@ -52,7 +56,7 @@ const NAV_ITEMS = {
 export default function Sidebar() {
   const pathname = usePathname()
   const { t } = useTranslation()
-  const { profile, sidebarOpen } = useAppStore()
+  const { profile, sidebarOpen, toggleSidebar } = useAppStore()
 
   const items = NAV_ITEMS[profile?.role] || NAV_ITEMS.student
 
@@ -67,6 +71,7 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => { if (typeof window !== 'undefined' && window.innerWidth < 1024 && sidebarOpen) toggleSidebar() }}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-brand-orange text-white'

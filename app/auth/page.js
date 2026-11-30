@@ -1,13 +1,14 @@
 'use client'
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { auth } from '../../lib/supabase'
+import { auth, supabase, isSupabaseConfigured } from '../../lib/supabase'
 import { useAppStore } from '../../lib/store'
 import { BookOpen, Phone, ArrowRight, Loader2 } from 'lucide-react'
 
-export default function AuthPage() {
+function AuthForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { t } = useTranslation()
   const { setUser, setProfile } = useAppStore()
 
@@ -15,7 +16,7 @@ export default function AuthPage() {
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
   const [name, setName] = useState('')
-  const [role, setRole] = useState('student')
+  const [role, setRole] = useState(['student', 'teacher', 'parent'].includes(searchParams.get('role')) ? searchParams.get('role') : 'student')
   const [standard, setStandard] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -79,12 +80,6 @@ export default function AuthPage() {
 
     try {
       const { user } = useAppStore.getState()
-      const { createClient } = await import('@supabase/supabase-js')
-      const supabase = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-      )
-
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .insert({
@@ -92,7 +87,7 @@ export default function AuthPage() {
           phone: user.phone,
           name_en: name,
           role: role,
-          standard_id: standard || null,
+          standard_id: role === 'student' && standard ? Number(standard) : null,
           lang_pref: useAppStore.getState().lang,
         })
         .select()
@@ -128,6 +123,11 @@ export default function AuthPage() {
 
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-sm border border-brand-grey p-8">
+          {!isSupabaseConfigured && (
+            <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
+              Supabase is not configured for this deployment. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.
+            </div>
+          )}
           {error && (
             <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
               {error}
@@ -248,7 +248,7 @@ export default function AuthPage() {
 
               <button
                 type="submit"
-                disabled={loading || !name.trim()}
+                disabled={loading || !name.trim() || (role === 'student' && !standard)}
                 className="w-full py-3 bg-brand-orange text-white rounded-lg font-semibold text-sm hover:bg-brand-clay transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
@@ -259,5 +259,13 @@ export default function AuthPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense fallback={null}>
+      <AuthForm />
+    </Suspense>
   )
 }

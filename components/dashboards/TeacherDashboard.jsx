@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
-import { doubts } from '../../lib/supabase'
+import { doubts, teacher } from '../../lib/supabase'
+import { useTeacherData, avg } from '../ui/useTeacherData'
 import StatCard from '../ui/StatCard'
 import { Users, MessageCircle, Clock, CheckCircle, AlertTriangle } from 'lucide-react'
 
@@ -12,12 +13,15 @@ export default function TeacherDashboard() {
   const { profile } = useAppStore()
   const [doubtQueue, setDoubtQueue] = useState([])
   const [loading, setLoading] = useState(true)
+  const [mine, setMine] = useState([])
+  const { students } = useTeacherData()
 
   useEffect(() => {
     const load = async () => {
       try {
-        const queue = await doubts.getTeacherQueue(profile?.id)
+        const [queue, history] = await Promise.all([doubts.getTeacherQueue(profile?.id), teacher.getResolvedDoubts(profile?.id)])
         setDoubtQueue(queue || [])
+        setMine(history || [])
       } catch (err) {
         console.error('Teacher dashboard error:', err)
       } finally {
@@ -27,6 +31,11 @@ export default function TeacherDashboard() {
     if (profile?.id) load()
   }, [profile?.id])
 
+  const today = new Date().toDateString()
+  const resolvedToday = mine.filter((d) => d.status === 'resolved' && d.resolved_at && new Date(d.resolved_at).toDateString() === today).length
+  const classQuiz = avg(students.filter((s) => s.quizAvg != null).map((s) => s.quizAvg))
+  const classFocus = avg(students.filter((s) => s.focusAvg != null).map((s) => s.focusAvg))
+  const lessonsDone = students.reduce((m, s) => m + s.lessonsDone, 0)
   const activeDoubts = doubtQueue.filter(d => d.status === 'active')
   const queuedDoubts = doubtQueue.filter(d => d.status === 'queued')
 
@@ -40,8 +49,8 @@ export default function TeacherDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard title={t('doubts')} value={queuedDoubts.length} subtitle={t('queued')} icon={MessageCircle} />
         <StatCard title="Active Sessions" value={activeDoubts.length} icon={Clock} />
-        <StatCard title="Resolved Today" value="14" icon={CheckCircle} trend={8} />
-        <StatCard title="My Students" value="127" icon={Users} />
+        <StatCard title="Resolved Today" value={resolvedToday} icon={CheckCircle} />
+        <StatCard title="My Students" value={students.length} icon={Users} />
       </div>
 
       {/* Doubt Queue */}
@@ -55,11 +64,7 @@ export default function TeacherDashboard() {
           </div>
         ) : (
           <div className="space-y-3">
-            {(queuedDoubts.length > 0 ? queuedDoubts : [
-              { id: 1, question_text: 'How to solve quadratic equations with complex roots?', subjects: { name_en: 'Mathematics' }, profiles: { name_en: 'Arun Kumar' }, created_at: new Date().toISOString() },
-              { id: 2, question_text: "Explain Newton's 3rd law with examples", subjects: { name_en: 'Science' }, profiles: { name_en: 'Priya Devi' }, created_at: new Date().toISOString() },
-              { id: 3, question_text: 'What is the difference between sets and relations?', subjects: { name_en: 'Mathematics' }, profiles: { name_en: 'Karthik R' }, created_at: new Date().toISOString() },
-            ]).map((doubt) => (
+            {queuedDoubts.map((doubt) => (
               <Link
                 key={doubt.id}
                 href={`/doubts?session=${doubt.id}`}
@@ -89,16 +94,16 @@ export default function TeacherDashboard() {
         <div className="bg-white rounded-xl border border-brand-grey p-6">
           <div className="grid grid-cols-3 gap-6 text-center">
             <div>
-              <p className="text-3xl font-bold text-brand-orange">82%</p>
+              <p className="text-3xl font-bold text-brand-orange">{classQuiz == null ? '—' : `${classQuiz}%`}</p>
               <p className="text-sm text-brand-clay mt-1">Avg. Quiz Score</p>
             </div>
             <div>
-              <p className="text-3xl font-bold text-green-600">76%</p>
+              <p className="text-3xl font-bold text-green-600">{classFocus == null ? '—' : `${classFocus}%`}</p>
               <p className="text-sm text-brand-clay mt-1">Avg. Focus Score</p>
             </div>
             <div>
-              <p className="text-3xl font-bold text-brand-granite">4.2</p>
-              <p className="text-sm text-brand-clay mt-1">Avg. Lessons/Day</p>
+              <p className="text-3xl font-bold text-brand-granite">{lessonsDone}</p>
+              <p className="text-sm text-brand-clay mt-1">Lessons Completed</p>
             </div>
           </div>
         </div>
