@@ -1,6 +1,6 @@
 # Appdemy
 
-Tamil Nadu State Board (Samacheer Kalvi) learning platform for Standards 9–12: video lessons, chapter quizzes, AI focus tracking, live doubt clearing with teachers, and weekly parent reports. Bilingual (English / தமிழ்), installable as a PWA.
+Tamil Nadu State Board (Samacheer Kalvi) learning platform for Standards 9–12: video lessons, chapter quizzes, AI focus tracking, an AI voice teacher that explains doubts out loud in Tamil or English, live doubt clearing with teachers, and weekly parent reports. Bilingual (English / தமிழ்), installable as a PWA.
 
 **Production:** https://appdemy.in · **Stack:** Next.js 14 (App Router) · Supabase (Postgres, Auth, Storage, Realtime) · Razorpay · Tailwind · Vercel
 
@@ -8,7 +8,7 @@ Tamil Nadu State Board (Samacheer Kalvi) learning platform for Standards 9–12:
 
 | Role | Pages |
 |---|---|
-| Student | `/dashboard` `/learn` `/learn/[chapterId]` `/quizzes` `/quizzes/[chapterId]` `/doubts` `/focus` `/pricing` |
+| Student | `/dashboard` `/ask` (AI voice teacher) `/learn` `/learn/[chapterId]` `/quizzes` `/quizzes/[chapterId]` `/doubts` `/focus` `/pricing` |
 | Teacher | `/dashboard` `/doubts` `/teacher/students` `/teacher/analytics` |
 | Parent | `/dashboard` `/parent/progress` `/parent/reports` |
 | Content manager | `/dashboard` `/admin/content` `/content-mgr/review` |

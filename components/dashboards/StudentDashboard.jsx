@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
 import { curriculum, progress, subscriptions, doubts } from '../../lib/supabase'
 import StatCard from '../ui/StatCard'
-import { BookOpen, Award, TrendingUp, Clock, ChevronRight, Play, Star, Zap, Target } from 'lucide-react'
+import { BookOpen, Award, TrendingUp, Clock, ChevronRight, Play, Star, Zap, Target, Mic } from 'lucide-react'
 
 export default function StudentDashboard() {
   const { t } = useTranslation()
@@ -87,6 +87,18 @@ export default function StudentDashboard() {
         <StatCard title="Avg. Quiz Score" value={quizAvg == null ? '—' : `${quizAvg}%`} subtitle={`${totalProgress}% avg. lesson progress`} icon={Target} />
         <StatCard title={t('doubts')} value={resolvedDoubts} subtitle={t('resolved')} icon={Star} />
       </div>
+
+      {/* AI Teacher CTA */}
+      <Link href="/ask" className="mb-6 flex items-center gap-4 rounded-2xl p-5 text-white shadow-sm hover:shadow-md transition-shadow" style={{ background: 'linear-gradient(135deg, #FF4A13 0%, #B8563B 100%)' }}>
+        <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+          <Mic className="w-7 h-7" />
+        </div>
+        <div className="flex-1">
+          <p className="font-bold text-lg">Stuck on a doubt? Ask the AI Teacher</p>
+          <p className="text-sm text-white/85">Speak or snap a photo. Get it explained step by step, in Tamil or English.</p>
+        </div>
+        <ChevronRight className="w-6 h-6" />
+      </Link>
 
       {/* Subjects Grid */}
       <div className="mb-6">

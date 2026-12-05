@@ -56,6 +56,8 @@ Set them in Vercel → Project → Settings → Environment Variables (Productio
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only (payment verification) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Server only |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Browser checkout |
+| `ANTHROPIC_API_KEY` | Server only (AI voice teacher) |
+| `AI_TEACHER_MODEL`, `AI_DAILY_LIMIT_FREE`, `AI_DAILY_LIMIT_PAID` | Optional AI teacher settings |
 
 ## Rollback
 

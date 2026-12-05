@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
 import {
   Home, BookOpen, HelpCircle, Brain, BarChart2,
-  Users, FileText, Settings, Video, Shield, Layers, CreditCard, Activity
+  Users, FileText, Settings, Video, Shield, Layers, CreditCard, Activity, Mic
 } from 'lucide-react'
 
 const NAV_ITEMS = {
   student: [
     { href: '/dashboard', icon: Home, label: 'dashboard' },
+    { href: '/ask', icon: Mic, label: 'aiTeacher' },
     { href: '/learn', icon: BookOpen, label: 'lessons' },
     { href: '/quizzes', icon: FileText, label: 'quizzes' },
     { href: '/doubts', icon: HelpCircle, label: 'doubts' },

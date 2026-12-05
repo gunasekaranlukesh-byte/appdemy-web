@@ -1,14 +1,15 @@
 'use client'
 import { Suspense, useState, useEffect, useRef } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
 import { doubts, supabase } from '../../lib/supabase'
-import { Send, ChevronRight, MessageCircle, Clock, CheckCircle, Plus } from 'lucide-react'
+import { Send, ChevronRight, MessageCircle, Clock, CheckCircle, Plus, Mic } from 'lucide-react'
 
 function DoubtsContent() {
   const { t } = useTranslation()
+  const router = useRouter()
   const searchParams = useSearchParams()
   const sessionParam = searchParams.get('session')
   const { profile } = useAppStore()
@@ -50,6 +51,10 @@ function DoubtsContent() {
 
   // Open a session
   const openSession = async (session) => {
+    if (session.mode === 'ai' && !isTeacher) {
+      router.push(`/ask?session=${session.id}`)
+      return
+    }
     setActiveSession(session)
     const msgs = await doubts.getMessages(session.id)
     setMessages(msgs || [])
@@ -128,13 +133,22 @@ function DoubtsContent() {
               </p>
             </div>
             {!isTeacher && (
-              <button
-                onClick={() => setShowNewForm(true)}
-                className="px-4 py-2.5 bg-brand-orange text-white rounded-lg font-semibold text-sm hover:bg-brand-clay transition-colors flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                {t('askDoubt')}
-              </button>
+              <div className="flex gap-2">
+                <Link
+                  href="/ask"
+                  className="px-4 py-2.5 bg-brand-orange text-white rounded-lg font-semibold text-sm hover:bg-brand-clay transition-colors flex items-center gap-2"
+                >
+                  <Mic className="w-4 h-4" />
+                  Ask AI Teacher
+                </Link>
+                <button
+                  onClick={() => setShowNewForm(true)}
+                  className="px-4 py-2.5 bg-white border border-brand-grey text-brand-granite rounded-lg font-semibold text-sm hover:border-brand-orange transition-colors flex items-center gap-2"
+                >
+                  <Plus className="w-4 h-4" />
+                  Ask a teacher
+                </button>
+              </div>
             )}
           </div>
 
@@ -192,6 +206,7 @@ function DoubtsContent() {
                       }`}>
                         {doubt.status === 'queued' ? t('queued') : doubt.status === 'active' ? t('liveNow') : t('resolved')}
                       </span>
+                      {doubt.mode === 'ai' && <span className="px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-brand-orange">AI</span>}
                       <span className="text-xs text-brand-clay">{doubt.subjects?.name_en}</span>
                     </div>
                     {isTeacher && doubt.status === 'queued' && (
@@ -239,7 +254,7 @@ function DoubtsContent() {
                               ? 'bg-brand-orange text-white rounded-br-sm'
                               : 'bg-brand-grey text-brand-granite rounded-bl-sm'
                           }`}>
-                            {!isMe && <p className="text-xs font-medium mb-1 opacity-70">{msg.profiles?.name_en || 'User'}</p>}
+                            {!isMe && <p className="text-xs font-medium mb-1 opacity-70">{msg.type === 'ai' ? 'AI Teacher' : msg.profiles?.name_en || 'User'}</p>}
                             <p>{msg.content}</p>
                           </div>
                         </div>

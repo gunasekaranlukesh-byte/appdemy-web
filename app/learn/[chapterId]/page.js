@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../lib/store'
 import { curriculum, progress, attention } from '../../../lib/supabase'
-import { Play, Pause, Eye, Brain, ChevronRight, ChevronLeft, MessageCircle, HelpCircle } from 'lucide-react'
+import { Play, Pause, Eye, Brain, ChevronRight, ChevronLeft, MessageCircle, HelpCircle, Mic } from 'lucide-react'
 
 function LessonPlayer() {
   const router = useRouter()
@@ -162,6 +162,13 @@ function LessonPlayer() {
                   {playing ? <Pause className="w-5 h-5 text-white" /> : <Play className="w-5 h-5 text-white ml-0.5" />}
                 </button>
                 <div className="flex items-center gap-3">
+                  <Link
+                    href={`/ask?chapter=${chapterId}`}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-orange rounded-lg text-white text-xs font-semibold hover:bg-brand-clay transition-colors"
+                  >
+                    <Mic className="w-4 h-4" />
+                    AI Teacher
+                  </Link>
                   <Link
                     href={`/doubts?chapter=${chapterId}`}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 rounded-lg text-white text-xs font-medium hover:bg-white/30 transition-colors"
