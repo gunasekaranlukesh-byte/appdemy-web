@@ -5,8 +5,6 @@ import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../lib/store'
 import { curriculum, progress } from '../../../lib/supabase'
-import Navbar from '../../../components/ui/Navbar'
-import Sidebar from '../../../components/ui/Sidebar'
 import { CheckCircle, XCircle, ChevronRight, Clock, Award, RotateCcw } from 'lucide-react'
 
 const FALLBACK_QUESTIONS = [
@@ -50,20 +48,31 @@ const FALLBACK_QUESTIONS = [
 export default function QuizPage() {
   const { chapterId } = useParams()
   const { t } = useTranslation()
-  const { profile, sidebarOpen } = useAppStore()
+  const { profile } = useAppStore()
+  const [isDemo, setIsDemo] = useState(false)
 
   const [questions, setQuestions] = useState([])
   const [currentQ, setCurrentQ] = useState(0)
   const [answers, setAnswers] = useState({})
   const [showResult, setShowResult] = useState(false)
   const [showExplanation, setShowExplanation] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const load = async () => {
       const qs = await curriculum.getQuestions(chapterId)
-      setQuestions(qs?.length ? qs : FALLBACK_QUESTIONS)
+      if (qs?.length) {
+        // DB column is correct_answer; normalise so scoring works for both sources
+        setQuestions(qs.map((q) => ({
+          ...q,
+          options_json: typeof q.options_json === 'string' ? JSON.parse(q.options_json) : q.options_json,
+          correct_index: q.correct_answer ?? q.correct_index,
+        })))
+      } else {
+        setQuestions(FALLBACK_QUESTIONS)
+        setIsDemo(true)
+      }
       setLoading(false)
     }
     load()
@@ -91,8 +100,9 @@ export default function QuizPage() {
       ([qi, ai]) => questions[Number(qi)]?.correct_index === ai
     ).length
 
-    if (profile?.id) {
-      await progress.submitQuizAttempt(profile.id, chapterId, score, questions.length, answers, timeSpent)
+    if (profile?.id && !isDemo) {
+      const answerLog = questions.map((qq, i) => ({ question_id: qq.id, selected: answers[i] ?? null, correct: answers[i] === qq.correct_index }))
+      await progress.submitQuizAttempt(profile.id, Number(chapterId), score, questions.length, answerLog, timeSpent)
       await progress.updateStreak(profile.id)
     }
   }
@@ -102,6 +112,7 @@ export default function QuizPage() {
     setCurrentQ(0)
     setShowResult(false)
     setShowExplanation(false)
+    setStartTime(Date.now())
   }
 
   const score = Object.entries(answers).filter(
@@ -110,7 +121,7 @@ export default function QuizPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="h-64 flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-brand-orange border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -119,10 +130,7 @@ export default function QuizPage() {
   const q = questions[currentQ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <Sidebar />
-      <main className={`transition-all duration-200 pt-4 pb-8 px-4 lg:px-6 ${sidebarOpen ? 'lg:ml-56' : 'lg:ml-16'}`}>
+    <>
         <div className="max-w-3xl mx-auto">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm text-brand-clay mb-6">
@@ -257,7 +265,6 @@ export default function QuizPage() {
             </div>
           )}
         </div>
-      </main>
-    </div>
+    </>
   )
 }

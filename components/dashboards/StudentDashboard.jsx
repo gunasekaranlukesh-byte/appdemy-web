@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
-import { curriculum, progress, subscriptions } from '../../lib/supabase'
+import { curriculum, progress, subscriptions, doubts } from '../../lib/supabase'
 import StatCard from '../ui/StatCard'
 import { BookOpen, Award, TrendingUp, Clock, ChevronRight, Play, Star, Zap, Target } from 'lucide-react'
 
@@ -13,6 +13,8 @@ export default function StudentDashboard() {
   const [subjects, setSubjects] = useState([])
   const [recentProgress, setRecentProgress] = useState([])
   const [streak, setStreak] = useState(0)
+  const [quizAvg, setQuizAvg] = useState(null)
+  const [resolvedDoubts, setResolvedDoubts] = useState(0)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export default function StudentDashboard() {
       try {
         // Load subjects for student's standard
         if (profile?.standard_id) {
-          const subs = await curriculum.getSubjects(profile.standard_id)
+          const subs = await curriculum.getSubjectsForClass(profile.standard_id)
           setSubjects(subs || [])
         }
         // Load recent progress
@@ -29,6 +31,14 @@ export default function StudentDashboard() {
         // Update streak
         const s = await progress.updateStreak(profile?.id)
         setStreak(s)
+        const [quizHistory, myDoubts] = await Promise.all([
+          progress.getQuizHistory(profile?.id),
+          doubts.getStudentDoubts(profile?.id),
+        ])
+        if (quizHistory?.length) {
+          setQuizAvg(Math.round(quizHistory.reduce((a, q) => a + (q.score / Math.max(1, q.total_questions)) * 100, 0) / quizHistory.length))
+        }
+        setResolvedDoubts((myDoubts || []).filter((d) => d.status === 'resolved').length)
         // Check subscription
         const sub = await subscriptions.getActiveSubscription(profile?.id)
         if (sub) setSubscription(sub)
@@ -40,6 +50,18 @@ export default function StudentDashboard() {
     }
     if (profile?.id) load()
   }, [profile?.id])
+
+  const continueItems = recentProgress
+    .filter((p) => !p.completed && p.lessons)
+    .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+    .slice(0, 3)
+    .map((p) => ({
+      lessonId: p.lesson_id,
+      chapterId: p.lessons.chapter_id,
+      lesson: p.lessons.title_en,
+      chapter: p.lessons.chapters?.title_en || '',
+      progress: p.progress_percent,
+    }))
 
   const completedLessons = recentProgress.filter(p => p.completed).length
   const totalProgress = recentProgress.length > 0
@@ -60,10 +82,10 @@ export default function StudentDashboard() {
 
       {/* Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard title={t('streak')} value={`${streak} 🔥`} icon={Zap} trend={12} />
+        <StatCard title={t('streak')} value={`${streak} 🔥`} icon={Zap} />
         <StatCard title={t('completed')} value={completedLessons} subtitle="lessons" icon={Award} />
-        <StatCard title="Avg. Score" value={`${totalProgress}%`} icon={Target} trend={5} />
-        <StatCard title={t('doubts')} value="2" subtitle={t('resolved')} icon={Star} />
+        <StatCard title="Avg. Quiz Score" value={quizAvg == null ? '—' : `${quizAvg}%`} subtitle={`${totalProgress}% avg. lesson progress`} icon={Target} />
+        <StatCard title={t('doubts')} value={resolvedDoubts} subtitle={t('resolved')} icon={Star} />
       </div>
 
       {/* Subjects Grid */}
@@ -88,7 +110,7 @@ export default function StudentDashboard() {
               </h3>
               <p className="text-xs text-brand-clay mt-0.5">{sub.name_ta}</p>
               <div className="flex items-center gap-1 mt-2 text-xs text-brand-orange font-medium">
-                <span>8 chapters</span>
+                <span>{t('lessons')}</span>
                 <ChevronRight className="w-3 h-3" />
               </div>
             </Link>
@@ -100,14 +122,15 @@ export default function StudentDashboard() {
       <div className="mb-6">
         <h2 className="text-lg font-bold text-brand-granite mb-4">{t('continueLesson')}</h2>
         <div className="space-y-3">
-          {[
-            { chapter: 'Real Numbers', subject: 'Mathematics', progress: 65, lesson: 'Types of Real Numbers' },
-            { chapter: 'Laws of Motion', subject: 'Science', progress: 30, lesson: "Newton's First Law" },
-            { chapter: 'Sets and Relations', subject: 'Mathematics', progress: 90, lesson: 'Venn Diagrams' },
-          ].map((item, i) => (
+          {continueItems.length === 0 && (
+            <Link href="/learn" className="block bg-white rounded-xl border border-dashed border-brand-grey p-6 text-center text-sm text-brand-clay hover:border-brand-orange">
+              No lessons in progress yet. Start your first lesson →
+            </Link>
+          )}
+          {continueItems.map((item) => (
             <Link
-              key={i}
-              href={`/learn/chapter-${i + 1}`}
+              key={item.lessonId}
+              href={`/learn/${item.chapterId}?lesson=${item.lessonId}`}
               className="flex items-center gap-4 bg-white rounded-xl border border-brand-grey p-4 hover:border-brand-orange transition-all group"
             >
               <div className="w-12 h-12 rounded-lg bg-brand-orange/10 flex items-center justify-center flex-shrink-0">
@@ -115,7 +138,7 @@ export default function StudentDashboard() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-brand-granite text-sm">{item.lesson}</p>
-                <p className="text-xs text-brand-clay">{item.subject} &middot; {item.chapter}</p>
+                <p className="text-xs text-brand-clay">{item.chapter}</p>
                 <div className="mt-2 h-1.5 bg-brand-grey rounded-full overflow-hidden">
                   <div
                     className="h-full bg-brand-orange rounded-full transition-all"

@@ -1,20 +1,19 @@
 'use client'
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { useParams, useSearchParams } from 'next/navigation'
+import { Suspense, useState, useEffect, useRef, useCallback } from 'react'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../lib/store'
 import { curriculum, progress, attention } from '../../../lib/supabase'
-import Navbar from '../../../components/ui/Navbar'
-import Sidebar from '../../../components/ui/Sidebar'
 import { Play, Pause, Eye, Brain, ChevronRight, ChevronLeft, MessageCircle, HelpCircle } from 'lucide-react'
 
-export default function LessonPlayerPage() {
+function LessonPlayer() {
+  const router = useRouter()
   const { chapterId } = useParams()
   const searchParams = useSearchParams()
   const lessonId = searchParams.get('lesson')
   const { t } = useTranslation()
-  const { profile, sidebarOpen } = useAppStore()
+  const { profile, hasAccess } = useAppStore()
 
   const [lessons, setLessons] = useState([])
   const [currentLesson, setCurrentLesson] = useState(null)
@@ -24,13 +23,19 @@ export default function LessonPlayerPage() {
   const [progressPercent, setProgressPercent] = useState(0)
   const videoRef = useRef(null)
   const focusInterval = useRef(null)
+  const focusRef = useRef(85)
+  const lastSavedPct = useRef(-1)
 
   useEffect(() => {
     const load = async () => {
-      const lsns = await curriculum.getLessons(chapterId)
+      const [lsns, chapter] = await Promise.all([curriculum.getLessons(chapterId), curriculum.getChapter(chapterId)])
+      if (chapter && !hasAccess({ is_free: chapter.is_free, subject_id: chapter.subject_id })) {
+        router.replace('/pricing')
+        return
+      }
       setLessons(lsns || [])
       if (lessonId && lsns) {
-        setCurrentLesson(lsns.find(l => l.id === lessonId) || lsns[0])
+        setCurrentLesson(lsns.find(l => String(l.id) === String(lessonId)) || lsns[0])
       } else if (lsns?.length) {
         setCurrentLesson(lsns[0])
       }
@@ -46,16 +51,20 @@ export default function LessonPlayerPage() {
       setSessionId(data.id)
       // Simulate focus score updates (replace with actual camera-based detection)
       focusInterval.current = setInterval(() => {
-        const newScore = Math.max(40, Math.min(100, focusScore + (Math.random() - 0.45) * 10))
-        setFocusScore(Math.round(newScore))
-        if (data.id) attention.addSnapshot(data.id, Math.round(newScore), true)
+        const newScore = Math.round(Math.max(40, Math.min(100, focusRef.current + (Math.random() - 0.45) * 10)))
+        focusRef.current = newScore
+        setFocusScore(newScore)
+        if (data.id) attention.addSnapshot(data.id, newScore, true)
       }, 5000)
     }
   }, [profile?.id, currentLesson?.id])
 
   const stopTracking = useCallback(async () => {
     if (focusInterval.current) clearInterval(focusInterval.current)
-    if (sessionId) await attention.endSession(sessionId)
+    if (sessionId) {
+      await attention.endSession(sessionId)
+      setSessionId(null)
+    }
   }, [sessionId])
 
   useEffect(() => {
@@ -81,7 +90,8 @@ export default function LessonPlayerPage() {
     const pct = Math.round((videoRef.current.currentTime / videoRef.current.duration) * 100) || 0
     setProgressPercent(pct)
     // Save progress every 10%
-    if (pct % 10 === 0 && profile?.id && currentLesson?.id) {
+    if (pct % 10 === 0 && pct !== lastSavedPct.current && profile?.id && currentLesson?.id) {
+      lastSavedPct.current = pct
       await progress.updateLessonProgress(profile.id, currentLesson.id, pct, Math.round(videoRef.current.currentTime))
     }
   }
@@ -92,15 +102,12 @@ export default function LessonPlayerPage() {
   const lesson = currentLesson || {
     title_en: 'Introduction to Real Numbers',
     title_ta: 'மெய் எண்கள் அறிமுகம்',
-    duration_minutes: 15,
+    duration_seconds: 900,
     video_url: null,
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <Sidebar />
-      <main className={`transition-all duration-200 pt-4 pb-8 px-4 lg:px-6 ${sidebarOpen ? 'lg:ml-56' : 'lg:ml-16'}`}>
+    <>
         <div className="max-w-5xl mx-auto">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm text-brand-clay mb-4">
@@ -127,7 +134,7 @@ export default function LessonPlayerPage() {
                   <Play className="w-16 h-16 mx-auto mb-3 text-brand-orange" />
                   <p className="font-bold text-lg">{lesson.title_en}</p>
                   <p className="text-sm text-brand-blue mt-1">Video will appear here when uploaded</p>
-                  <p className="text-xs text-brand-blue/60 mt-2">Duration: {lesson.duration_minutes || 15} minutes</p>
+                  <p className="text-xs text-brand-blue/60 mt-2">Duration: {Math.round((lesson.duration_seconds || 900) / 60)} minutes</p>
                 </div>
               </div>
             )}
@@ -217,7 +224,14 @@ export default function LessonPlayerPage() {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+    </>
+  )
+}
+
+export default function LessonPlayerPage() {
+  return (
+    <Suspense fallback={null}>
+      <LessonPlayer />
+    </Suspense>
   )
 }

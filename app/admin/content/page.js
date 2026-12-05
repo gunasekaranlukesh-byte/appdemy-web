@@ -4,7 +4,7 @@ import { admin, curriculum, storage } from '../../../lib/supabase'
 import {
   Layers, BookOpen, FileText, Video, HelpCircle,
   Plus, Pencil, Trash2, ChevronRight, ChevronDown,
-  Save, X, ArrowLeft, AlertCircle, Check, Loader2, Upload, Image
+  Save, X, ArrowLeft, AlertCircle, Check, Loader2, Upload, Image as ImageIcon
 } from 'lucide-react'
 
 // ─── Tabs ────────────────────────────────────────────────
@@ -449,7 +449,7 @@ function ChaptersTab({ selectedStandard, selectedSubject, showToast }) {
         <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-brand-orange animate-spin" /></div>
       ) : chapters.length === 0 ? (
         <div className="bg-white rounded-xl border border-brand-grey p-8 text-center text-brand-clay text-sm">
-          No chapters yet. Click "Add Chapter" to create one.
+          No chapters yet. Click &ldquo;Add Chapter&rdquo; to create one.
         </div>
       ) : (
         <div className="space-y-2">
@@ -671,7 +671,7 @@ function LessonsTab({ selectedStandard, selectedSubject, showToast }) {
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-brand-orange animate-spin" /></div>
           ) : lessons.length === 0 ? (
             <div className="bg-white rounded-xl border border-brand-grey p-8 text-center text-brand-clay text-sm">
-              No lessons yet. Click "Add Lesson" to create one.
+              No lessons yet. Click &ldquo;Add Lesson&rdquo; to create one.
             </div>
           ) : (
             <div className="space-y-2">
@@ -983,7 +983,7 @@ function QuestionsTab({ selectedStandard, selectedSubject, showToast }) {
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-brand-orange animate-spin" /></div>
           ) : questions.length === 0 ? (
             <div className="bg-white rounded-xl border border-brand-grey p-8 text-center text-brand-clay text-sm">
-              No questions yet. Click "Add Question" to create one.
+              No questions yet. Click &ldquo;Add Question&rdquo; to create one.
             </div>
           ) : (
             <div className="space-y-3">
@@ -1107,7 +1107,7 @@ function QuestionForm({ initial, chapterId, onSave, onCancel }) {
             <input value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })}
               className="flex-1 px-3 py-2 border border-brand-grey rounded-lg text-sm" placeholder="https://... or upload image" />
             <label className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors ${uploading ? 'bg-gray-300 text-gray-500' : 'bg-brand-orange text-white hover:bg-brand-clay'}`}>
-              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Image className="w-4 h-4" />}
+              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
               <span className="hidden sm:inline">{uploading ? 'Uploading...' : 'Upload'}</span>
               <input type="file" accept="image/*" className="hidden" disabled={uploading}
                 onChange={e => handleImageUpload(e.target.files[0])} />

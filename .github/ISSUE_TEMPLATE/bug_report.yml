@@ -1,0 +1,19 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Include the page URL and steps to reproduce. }
+    validations: { required: true }
+  - type: dropdown
+    id: role
+    attributes:
+      label: User role
+      options: [student, teacher, parent, admin, content_mgr, super_admin]
+  - type: input
+    id: device
+    attributes: { label: Device / browser, placeholder: "Android Chrome, iPhone Safari, PWA…" }
+  - type: textarea
+    id: expected
+    attributes: { label: What did you expect? }

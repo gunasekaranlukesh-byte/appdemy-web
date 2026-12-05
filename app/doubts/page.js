@@ -1,19 +1,17 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
+import { Suspense, useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
-import { doubts } from '../../lib/supabase'
-import Navbar from '../../components/ui/Navbar'
-import Sidebar from '../../components/ui/Sidebar'
+import { doubts, supabase } from '../../lib/supabase'
 import { Send, ChevronRight, MessageCircle, Clock, CheckCircle, Plus } from 'lucide-react'
 
-export default function DoubtsPage() {
+function DoubtsContent() {
   const { t } = useTranslation()
   const searchParams = useSearchParams()
   const sessionParam = searchParams.get('session')
-  const { profile, sidebarOpen } = useAppStore()
+  const { profile } = useAppStore()
 
   const [doubtList, setDoubtList] = useState([])
   const [activeSession, setActiveSession] = useState(null)
@@ -25,7 +23,7 @@ export default function DoubtsPage() {
   const messagesEndRef = useRef(null)
   const subscriptionRef = useRef(null)
 
-  const isTeacher = profile?.role === 'teacher'
+  const isTeacher = ['teacher', 'admin', 'super_admin'].includes(profile?.role)
 
   useEffect(() => {
     const load = async () => {
@@ -36,6 +34,10 @@ export default function DoubtsPage() {
         } else {
           const list = await doubts.getStudentDoubts(profile.id)
           setDoubtList(list || [])
+        }
+        if (sessionParam) {
+          const { data: s } = await supabase.from('doubt_sessions').select('*, subjects(name_en, name_ta)').eq('id', sessionParam).maybeSingle()
+          if (s) openSession(s)
         }
       } catch (err) {
         console.error('Doubts load error:', err)
@@ -65,13 +67,28 @@ export default function DoubtsPage() {
     openSession({ ...doubt, status: 'active', teacher_id: profile.id })
   }
 
+  // Mark resolved (teacher or student)
+  const handleResolve = async () => {
+    if (!activeSession) return
+    const { error } = await supabase
+      .from('doubt_sessions')
+      .update({ status: 'resolved', resolved_at: new Date().toISOString() })
+      .eq('id', activeSession.id)
+    if (!error) {
+      setActiveSession({ ...activeSession, status: 'resolved' })
+      setDoubtList((prev) => prev.map((d) => (d.id === activeSession.id ? { ...d, status: 'resolved' } : d)))
+    }
+  }
+
   // Send message
   const handleSend = async (e) => {
     e.preventDefault()
     if (!newMessage.trim() || !activeSession) return
 
-    await doubts.sendMessage(activeSession.id, profile.id, newMessage.trim())
+    const content = newMessage.trim()
     setNewMessage('')
+    const { error } = await doubts.sendMessage(activeSession.id, profile.id, content)
+    if (error) setNewMessage(content)
   }
 
   // Create new doubt (student)
@@ -97,18 +114,10 @@ export default function DoubtsPage() {
     }
   }, [])
 
-  // Fallback doubts for demo
-  const displayDoubts = doubtList.length > 0 ? doubtList : [
-    { id: 1, question_text: 'How to solve quadratic equations with complex roots?', status: 'queued', created_at: new Date().toISOString(), subjects: { name_en: 'Mathematics' } },
-    { id: 2, question_text: "Explain Newton's 3rd law with real-world examples", status: 'active', created_at: new Date(Date.now() - 3600000).toISOString(), subjects: { name_en: 'Science' } },
-    { id: 3, question_text: 'What is the Pythagorean theorem and how to use it?', status: 'resolved', created_at: new Date(Date.now() - 86400000).toISOString(), subjects: { name_en: 'Mathematics' } },
-  ]
+  const displayDoubts = doubtList
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <Sidebar />
-      <main className={`transition-all duration-200 pt-4 pb-8 px-4 lg:px-6 ${sidebarOpen ? 'lg:ml-56' : 'lg:ml-16'}`}>
+    <>
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
@@ -159,6 +168,11 @@ export default function DoubtsPage() {
             {/* Doubt List */}
             <div className={`lg:col-span-1 ${activeSession ? 'hidden lg:block' : ''}`}>
               <div className="space-y-2">
+                {!loading && displayDoubts.length === 0 && (
+                  <div className="bg-white rounded-xl border border-brand-grey p-6 text-center text-sm text-brand-clay">
+                    {isTeacher ? 'No doubts in queue. All students are doing well!' : 'No doubts yet. Tap "Ask a Doubt" to get help.'}
+                  </div>
+                )}
                 {displayDoubts.map((doubt) => (
                   <button
                     key={doubt.id}
@@ -193,11 +207,19 @@ export default function DoubtsPage() {
               {activeSession ? (
                 <div className="bg-white rounded-xl border border-brand-grey flex flex-col h-[500px]">
                   {/* Chat Header */}
-                  <div className="p-4 border-b border-brand-grey">
-                    <p className="font-medium text-brand-granite text-sm">{activeSession.question_text}</p>
-                    <p className="text-xs text-brand-clay mt-0.5">
-                      {activeSession.subjects?.name_en || 'General'} &middot; {activeSession.status}
-                    </p>
+                  <div className="p-4 border-b border-brand-grey flex items-start gap-3">
+                    <button onClick={() => setActiveSession(null)} className="lg:hidden text-sm text-brand-orange font-medium">Back</button>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-brand-granite text-sm">{activeSession.question_text}</p>
+                      <p className="text-xs text-brand-clay mt-0.5">
+                        {activeSession.subjects?.name_en || 'General'} &middot; {activeSession.status}
+                      </p>
+                    </div>
+                    {activeSession.status === 'active' && (
+                      <button onClick={handleResolve} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-green-50 text-green-700 hover:bg-green-100 flex items-center gap-1">
+                        <CheckCircle className="w-4 h-4" /> Mark resolved
+                      </button>
+                    )}
                   </div>
 
                   {/* Messages */}
@@ -211,7 +233,7 @@ export default function DoubtsPage() {
                     {messages.map((msg, i) => {
                       const isMe = msg.sender_id === profile?.id
                       return (
-                        <div key={i} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                        <div key={msg.id || i} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                           <div className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm ${
                             isMe
                               ? 'bg-brand-orange text-white rounded-br-sm'
@@ -227,6 +249,11 @@ export default function DoubtsPage() {
                   </div>
 
                   {/* Input */}
+                  {activeSession.status === 'resolved' ? (
+                    <p className="p-3 border-t border-brand-grey text-center text-xs text-brand-clay">This doubt is resolved.</p>
+                  ) : activeSession.status === 'queued' && !isTeacher ? (
+                    <p className="p-3 border-t border-brand-grey text-center text-xs text-brand-clay">Waiting for a teacher to accept your doubt…</p>
+                  ) : (
                   <form onSubmit={handleSend} className="p-3 border-t border-brand-grey">
                     <div className="flex items-center gap-2">
                       <input
@@ -245,6 +272,7 @@ export default function DoubtsPage() {
                       </button>
                     </div>
                   </form>
+                  )}
                 </div>
               ) : (
                 <div className="bg-white rounded-xl border border-brand-grey p-12 text-center">
@@ -258,7 +286,14 @@ export default function DoubtsPage() {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+    </>
+  )
+}
+
+export default function DoubtsPage() {
+  return (
+    <Suspense fallback={null}>
+      <DoubtsContent />
+    </Suspense>
   )
 }
