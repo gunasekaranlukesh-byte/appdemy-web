@@ -35,6 +35,7 @@ const NAV_ITEMS = {
     { href: '/admin/analytics', icon: BarChart2, label: 'analytics' },
     { href: '/admin/revenue', icon: Layers, label: 'revenue' },
     { href: '/admin/content', icon: Video, label: 'content' },
+    { href: '/admin/ai-teacher', icon: Mic, label: 'aiTeacher' },
     { href: '/admin/settings', icon: Settings, label: 'settings' },
   ],
   content_mgr: [
@@ -50,6 +51,7 @@ const NAV_ITEMS = {
     { href: '/admin/revenue', icon: CreditCard, label: 'revenue' },
     { href: '/content-mgr/review', icon: Shield, label: 'pendingReview' },
     { href: '/super-admin/system', icon: Activity, label: 'platformHealth' },
+    { href: '/admin/ai-teacher', icon: Mic, label: 'aiTeacher' },
     { href: '/admin/settings', icon: Settings, label: 'settings' },
   ],
 }

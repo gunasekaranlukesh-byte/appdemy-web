@@ -12,7 +12,7 @@ Tamil Nadu State Board (Samacheer Kalvi) learning platform for Standards 9–12:
 | Teacher | `/dashboard` `/doubts` `/teacher/students` `/teacher/analytics` |
 | Parent | `/dashboard` `/parent/progress` `/parent/reports` |
 | Content manager | `/dashboard` `/admin/content` `/content-mgr/review` |
-| Admin | `/dashboard` `/admin/users` `/admin/analytics` `/admin/revenue` `/admin/content` `/admin/settings` |
+| Admin | `/dashboard` `/admin/ai-teacher` `/admin/users` `/admin/analytics` `/admin/revenue` `/admin/content` `/admin/settings` |
 | Super admin | everything above + `/super-admin/system` |
 
 New users sign up with phone OTP as student, teacher or parent. Admin roles are assigned from `/admin/users`.
@@ -32,5 +32,14 @@ Database: run `supabase/schema.sql`, then each file in `supabase/migrations/` in
 ## Workflow, versioning and releases
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: branch → PR (Vercel preview + CI) → squash-merge to `main` (auto-deploys production) → release-please bumps the version and changelog.
+
+## AI teacher
+
+Two providers, chosen by an admin at **Settings → AI Teacher** (`/admin/ai-teacher`), where the API keys are also added:
+
+- **Gemini Live**: real-time voice conversation like the Gemini app. Students can interrupt it, and it speaks Tamil and English. The browser gets a single-use, short-lived token from `/api/ai-teacher/live-token`; the Gemini key, system instruction and syllabus context are locked into that token on the server.
+- **Claude step-by-step**: voice, text or photo questions answered step by step and read aloud (`/api/ai-teacher`).
+
+Both answer **only from the student's syllabus**, or only from the open chapter if the admin sets that scope. They teach from each chapter's **AI teacher notes** (Content Manager → Chapter), its lessons and its question bank. Requires migrations 003 and 004.
 
 Health check: `GET /api/health` returns version, commit and environment.

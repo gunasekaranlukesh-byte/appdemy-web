@@ -2,6 +2,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { getRequestUser, getSupabaseAdmin } from '../../../lib/server-auth'
 import { AI_MODEL, AI_LIMITS, buildSystemPrompt } from '../../../lib/ai-teacher'
+import { buildTutorContext, getAiSettings, getSecret } from '../../../lib/tutor-context'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -14,18 +15,18 @@ const HISTORY_TURNS = 12
 
 export async function POST(request) {
   try {
-    if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'AI teacher is not configured yet (missing ANTHROPIC_API_KEY).' }, 503)
-
     const { user, profile } = await getRequestUser(request)
     if (!user || !profile) return json({ error: 'Please log in again' }, 401)
+
+    const db = getSupabaseAdmin()
+    const { value: anthropicKey } = await getSecret('ANTHROPIC_API_KEY', db)
+    if (!anthropicKey) return json({ error: 'The step-by-step AI teacher is not set up yet. An admin can add the Claude API key in Settings → AI Teacher.' }, 503)
 
     const body = await request.json()
     const question = String(body.message || '').trim().slice(0, 2000)
     const lang = body.lang === 'ta' ? 'ta' : 'en'
     const image = typeof body.image === 'string' && body.image.startsWith('data:image/') ? body.image : null
     if (!question && !image) return json({ error: 'Ask a question first' }, 400)
-
-    const db = getSupabaseAdmin()
 
     // ── Daily limit ───────────────────────────────────────
     const startOfDay = new Date()
@@ -58,7 +59,7 @@ export async function POST(request) {
       const { data: s } = await db.from('doubt_sessions').select('id, student_id, mode, chapter_id, chapters(title_en, subjects(name_en))').eq('id', sessionId).maybeSingle()
       if (!s || s.student_id !== user.id) return json({ error: 'Conversation not found' }, 404)
       if (s.mode !== 'ai') return json({ error: 'This doubt is with a human teacher now' }, 409)
-      if (!chapter && s.chapters) chapter = { title_en: s.chapters.title_en, subjects: s.chapters.subjects }
+      if (!chapter && s.chapters) chapter = { id: s.chapter_id, title_en: s.chapters.title_en, subjects: s.chapters.subjects }
     } else {
       const { data: s, error } = await db
         .from('doubt_sessions')
@@ -67,6 +68,7 @@ export async function POST(request) {
           question_text: question || 'Photo question',
           status: 'active',
           mode: 'ai',
+          provider: 'claude',
           chapter_id: chapter?.id || null,
           subject_id: chapter?.subject_id || null,
         })
@@ -116,16 +118,22 @@ export async function POST(request) {
     }
     messages.push({ role: 'user', content: current })
 
+    const [settings, ctx] = await Promise.all([
+      getAiSettings(db),
+      buildTutorContext({ profile, chapterId: chapter?.id || body.chapterId, db }),
+    ])
     const system = buildSystemPrompt({
       studentName: profile.name_en?.split(' ')[0],
       classNumber: profile.standard_id,
       subject: chapter?.subjects?.name_en,
       chapter: chapter?.title_en,
       lang,
+      ctx,
+      scope: settings.scope,
     })
 
     // ── Stream the answer ────────────────────────────────
-    const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+    const anthropic = new Anthropic({ apiKey: anthropicKey })
     const stream = anthropic.messages.stream({ model: AI_MODEL, max_tokens: 1200, system, messages })
     const encoder = new TextEncoder()
     let full = ''

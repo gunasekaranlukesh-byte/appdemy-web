@@ -5,6 +5,7 @@ import { useAppStore } from '../../lib/store'
 import { supabase, curriculum } from '../../lib/supabase'
 import { Speaker, speakAll, getRecognition, canListen, canSpeak, hasVoiceFor, unlockSpeech } from '../../lib/voice'
 import TeacherAvatar from '../../components/ai/TeacherAvatar'
+import LiveTeacher from '../../components/ai/LiveTeacher'
 import { Mic, MicOff, Send, Camera, X, Square, RotateCcw, UserRound, Volume2, VolumeX, Plus, Loader2 } from 'lucide-react'
 
 const SUGGESTIONS = {
@@ -35,7 +36,7 @@ async function resizeImage(file, max = 1280) {
   return canvas.toDataURL('image/jpeg', 0.85)
 }
 
-function AskTeacher() {
+function StepTeacher({ tabs }) {
   const router = useRouter()
   const params = useSearchParams()
   const { profile, lang: appLang } = useAppStore()
@@ -235,10 +236,11 @@ function AskTeacher() {
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col h-[calc(100dvh-90px)]">
+      {tabs}
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold text-brand-granite">AI Teacher</h1>
+          <h1 className="text-xl font-bold text-brand-granite">{tabs ? 'Step-by-step' : 'AI Teacher'}</h1>
           <p className="text-xs text-brand-clay truncate">
             {chapter ? `${chapter.subjects?.name_en} · ${chapter.title_en}` : 'Ask any doubt from your syllabus'}
           </p>
@@ -367,6 +369,45 @@ function AskTeacher() {
       </div>
     </div>
   )
+}
+
+/** Picks Gemini Live and/or Claude step-by-step based on Settings → AI Teacher. */
+function AskTeacher() {
+  const params = useSearchParams()
+  const [provider, setProvider] = useState(null)
+  const [tab, setTab] = useState(null)
+
+  useEffect(() => {
+    supabase.from('app_settings').select('value').eq('key', 'ai_teacher').maybeSingle()
+      .then(({ data }) => setProvider(data?.value?.provider || 'claude'))
+      .catch(() => setProvider('claude'))
+  }, [])
+
+  if (!provider) return <div className="h-40 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-brand-orange" /></div>
+
+  const both = provider === 'both'
+  const current = tab || (params.get('session') ? 'step' : provider === 'claude' ? 'step' : 'live')
+
+  const tabs = both ? (
+    <div className="flex bg-brand-grey rounded-xl p-1 mb-3 text-sm font-semibold w-full sm:w-auto sm:self-start">
+      {[['live', '🎙️ Live voice'], ['step', '📝 Step-by-step']].map(([id, label]) => (
+        <button key={id} onClick={() => setTab(id)} className={`flex-1 sm:flex-none px-4 py-2 rounded-lg ${current === id ? 'bg-white shadow text-brand-granite' : 'text-brand-clay'}`}>{label}</button>
+      ))}
+    </div>
+  ) : null
+
+  if (current === 'live') {
+    return (
+      <div className="max-w-3xl mx-auto flex flex-col h-[calc(100dvh-90px)]">
+        {tabs}
+        {!both && <h1 className="text-xl font-bold text-brand-granite mb-2">AI Teacher</h1>}
+        <div className="flex-1 min-h-0">
+          <LiveTeacher chapterId={params.get('chapter')} onSwitchToText={both ? () => setTab('step') : undefined} />
+        </div>
+      </div>
+    )
+  }
+  return <StepTeacher tabs={tabs} />
 }
 
 export default function AskPage() {

@@ -56,7 +56,8 @@ Set them in Vercel → Project → Settings → Environment Variables (Productio
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only (payment verification) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Server only |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Browser checkout |
-| `ANTHROPIC_API_KEY` | Server only (AI voice teacher) |
+| `GEMINI_API_KEY` | Server only (Gemini Live voice teacher). Can instead be added in-app: Settings → AI Teacher |
+| `ANTHROPIC_API_KEY` | Server only (step-by-step AI teacher). Can instead be added in-app |
 | `AI_TEACHER_MODEL`, `AI_DAILY_LIMIT_FREE`, `AI_DAILY_LIMIT_PAID` | Optional AI teacher settings |
 
 ## Rollback
