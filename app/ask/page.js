@@ -378,8 +378,9 @@ function AskTeacher() {
   const [tab, setTab] = useState(null)
 
   useEffect(() => {
-    supabase.from('app_settings').select('value').eq('key', 'ai_teacher').maybeSingle()
-      .then(({ data }) => setProvider(data?.value?.provider || 'claude'))
+    fetch('/api/ai-teacher/config', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => setProvider(d.provider || 'claude'))
       .catch(() => setProvider('claude'))
   }, [])
 
