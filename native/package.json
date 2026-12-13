@@ -1,0 +1,26 @@
+{
+  "name": "appdemy-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native iPad/iPhone and Android shells for Appdemy (Capacitor). The app loads the live Appdemy site.",
+  "scripts": {
+    "ios": "cap sync ios && cap open ios",
+    "android": "cap sync android && cap open android",
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#FF4A13' --splashBackgroundColor '#FF4A13' --splashBackgroundColorDark '#292827'",
+    "doctor": "cap doctor"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.7.1",
+    "typescript": "^5.6.0"
+  },
+  "engines": { "node": ">=22" }
+}

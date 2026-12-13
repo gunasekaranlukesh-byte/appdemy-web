@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
+import { canPurchaseInApp } from '../../lib/platform'
 import {
   Home, BookOpen, HelpCircle, Brain, BarChart2,
   Users, FileText, Settings, Video, Shield, Layers, CreditCard, Activity, Mic
@@ -61,7 +62,7 @@ export default function Sidebar() {
   const { t } = useTranslation()
   const { profile, sidebarOpen, toggleSidebar } = useAppStore()
 
-  const items = NAV_ITEMS[profile?.role] || NAV_ITEMS.student
+  const items = (NAV_ITEMS[profile?.role] || NAV_ITEMS.student).filter((i) => i.href !== '/pricing' || canPurchaseInApp())
 
   return (
     <aside className={`fixed left-0 top-[57px] h-[calc(100vh-57px)] bg-white border-r border-brand-grey z-40 transition-all duration-200 ${

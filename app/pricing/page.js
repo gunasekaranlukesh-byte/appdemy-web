@@ -5,6 +5,7 @@ import Script from 'next/script'
 import { useAppStore } from '../../lib/store'
 import { curriculum, subscriptions, supabase } from '../../lib/supabase'
 import { PageHeader } from '../../components/ui/AppShell'
+import { canPurchaseInApp } from '../../lib/platform'
 import { Check, Loader2 } from 'lucide-react'
 
 const PLANS = [
@@ -79,6 +80,21 @@ export default function PricingPage() {
       setError(e.message)
       setBusy(null)
     }
+  }
+
+  if (typeof window !== 'undefined' && !canPurchaseInApp()) {
+    return (
+      <div className="max-w-xl mx-auto">
+        <PageHeader title="Your plan" />
+        <div className="bg-white rounded-2xl border border-brand-grey p-6 text-sm text-brand-granite">
+          {subscription ? (
+            <p>You have an active <b>{PLANS.find((p) => p.id === subscription.plan)?.name || subscription.plan}</b> plan until {new Date(subscription.expires_at).toLocaleDateString('en-IN')}.</p>
+          ) : (
+            <p>Plans can&apos;t be purchased in this app. Free chapters and the AI teacher&apos;s free daily sessions are available to you here.</p>
+          )}
+        </div>
+      </div>
+    )
   }
 
   return (

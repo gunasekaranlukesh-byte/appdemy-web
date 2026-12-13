@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { X, Download, Smartphone } from 'lucide-react'
+import { isNativeApp } from '../../lib/platform'
 
 export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null)
@@ -8,8 +9,8 @@ export default function InstallPrompt() {
   const [isIOS, setIsIOS] = useState(false)
 
   useEffect(() => {
-    // Check if already installed
-    if (window.matchMedia('(display-mode: standalone)').matches) return
+    // Check if already installed (PWA) or running inside the native app
+    if (isNativeApp() || window.matchMedia('(display-mode: standalone)').matches) return
 
     // Check if dismissed recently
     const dismissed = localStorage.getItem('pwa-dismissed')

@@ -17,6 +17,10 @@ Tamil Nadu State Board (Samacheer Kalvi) learning platform for Standards 9–12:
 
 New users sign up with phone OTP as student, teacher or parent. Admin roles are assigned from `/admin/users`.
 
+## Native apps
+
+iPad/iPhone and Android apps live in [`native/`](native/README.md) (Capacitor). They load the live site, so web deploys update the apps instantly. Run on an iPad: `cd native && npm install && npm run ios`.
+
 ## Local development
 
 ```bash
