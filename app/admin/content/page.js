@@ -4,7 +4,7 @@ import { admin, curriculum, storage } from '../../../lib/supabase'
 import {
   Layers, BookOpen, FileText, Video, HelpCircle,
   Plus, Pencil, Trash2, ChevronRight, ChevronDown,
-  Save, X, ArrowLeft, AlertCircle, Check, Loader2, Upload, Image
+  Save, X, ArrowLeft, AlertCircle, Check, Loader2, Upload, Image as ImageIcon
 } from 'lucide-react'
 
 // ─── Tabs ────────────────────────────────────────────────
@@ -393,10 +393,9 @@ function ChaptersTab({ selectedStandard, selectedSubject, showToast }) {
   useEffect(() => { loadChapters() }, [loadChapters])
 
   const handleSave = async (formData) => {
-    const { data, error } = await admin.upsertChapter({
-      ...formData,
-      subject_id: selectedSubject.id,
-    })
+    const payload = { ...formData, subject_id: selectedSubject.id }
+    if (!payload.ai_context) delete payload.ai_context // works even before migration 004
+    const { data, error } = await admin.upsertChapter(payload)
     if (error) showToast(error.message, 'error')
     else {
       showToast(editingChapter ? 'Chapter updated!' : 'Chapter created!')
@@ -449,7 +448,7 @@ function ChaptersTab({ selectedStandard, selectedSubject, showToast }) {
         <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-brand-orange animate-spin" /></div>
       ) : chapters.length === 0 ? (
         <div className="bg-white rounded-xl border border-brand-grey p-8 text-center text-brand-clay text-sm">
-          No chapters yet. Click "Add Chapter" to create one.
+          No chapters yet. Click &ldquo;Add Chapter&rdquo; to create one.
         </div>
       ) : (
         <div className="space-y-2">
@@ -492,6 +491,7 @@ function ChapterForm({ initial, onSave, onCancel }) {
     description_ta: initial?.description_ta || '',
     is_free: initial?.is_free ?? true,
     sort_order: initial?.sort_order || 1,
+    ai_context: initial?.ai_context || '',
     ...(initial?.id ? { id: initial.id } : {}),
   })
   const [saving, setSaving] = useState(false)
@@ -543,6 +543,13 @@ function ChapterForm({ initial, onSave, onCancel }) {
               className="w-4 h-4 accent-brand-orange" />
             Free chapter
           </label>
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-xs font-medium text-brand-clay mb-1">AI teacher notes (what the AI should teach from)</label>
+          <textarea value={form.ai_context} onChange={e => setForm({ ...form, ai_context: e.target.value })}
+            className="w-full px-3 py-2 border border-brand-grey rounded-lg text-sm font-mono" rows={6} maxLength={12000}
+            placeholder={'Paste the textbook summary, key definitions, formulas and solved examples for this chapter.\nThe AI voice teacher explains from these notes and refuses topics outside the syllabus.'} />
+          <p className="text-xs text-brand-clay mt-1">{form.ai_context.length}/12000 characters</p>
         </div>
       </div>
       <div className="flex gap-2 justify-end">
@@ -671,7 +678,7 @@ function LessonsTab({ selectedStandard, selectedSubject, showToast }) {
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-brand-orange animate-spin" /></div>
           ) : lessons.length === 0 ? (
             <div className="bg-white rounded-xl border border-brand-grey p-8 text-center text-brand-clay text-sm">
-              No lessons yet. Click "Add Lesson" to create one.
+              No lessons yet. Click &ldquo;Add Lesson&rdquo; to create one.
             </div>
           ) : (
             <div className="space-y-2">
@@ -983,7 +990,7 @@ function QuestionsTab({ selectedStandard, selectedSubject, showToast }) {
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-brand-orange animate-spin" /></div>
           ) : questions.length === 0 ? (
             <div className="bg-white rounded-xl border border-brand-grey p-8 text-center text-brand-clay text-sm">
-              No questions yet. Click "Add Question" to create one.
+              No questions yet. Click &ldquo;Add Question&rdquo; to create one.
             </div>
           ) : (
             <div className="space-y-3">
@@ -1107,7 +1114,7 @@ function QuestionForm({ initial, chapterId, onSave, onCancel }) {
             <input value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })}
               className="flex-1 px-3 py-2 border border-brand-grey rounded-lg text-sm" placeholder="https://... or upload image" />
             <label className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors ${uploading ? 'bg-gray-300 text-gray-500' : 'bg-brand-orange text-white hover:bg-brand-clay'}`}>
-              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Image className="w-4 h-4" />}
+              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
               <span className="hidden sm:inline">{uploading ? 'Uploading...' : 'Upload'}</span>
               <input type="file" accept="image/*" className="hidden" disabled={uploading}
                 onChange={e => handleImageUpload(e.target.files[0])} />

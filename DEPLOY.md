@@ -10,11 +10,9 @@
 2. Click **New Project** → Name: "samacheer-lms" → Region: Mumbai
 3. Wait 2 min for project to create
 4. Go to **SQL Editor** → Paste entire contents of `supabase/schema.sql` → Click **Run**
-5. Go to **Storage** → Create these buckets:
-   - `videos` (Public)
-   - `thumbnails` (Public)
-   - `avatars` (Public)
-6. Go to **Settings → API** → Copy:
+5. Then paste and run every file in `supabase/migrations/` in order (`002_…` adds role-based security, parent linking and creates the `videos`, `thumbnails`, `materials` storage buckets)
+6. **Authentication → Providers → Phone**: enable it and connect an SMS provider (Twilio / MSG91) for OTP
+7. Go to **Settings → API** → Copy:
    - Project URL → paste into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL`
    - `anon` key → paste as `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `service_role` key → paste as `SUPABASE_SERVICE_ROLE_KEY`
@@ -51,9 +49,9 @@ cp .env.example .env.local
 npm run dev
 # Open http://localhost:3000
 
-# 4. Deploy to Vercel
-npx vercel
-# Follow prompts, add env vars when asked
+# 4. Deploy: push to GitHub. Vercel is Git-connected, so
+#    every PR gets a preview URL and every merge to main deploys to production.
+#    Add env vars once in Vercel → Project → Settings → Environment Variables.
 
 # Your app is now live at: https://your-app.vercel.app
 ```

@@ -1,45 +1,29 @@
-// ── Razorpay Payment API ─────────────────────────────────
-// POST /api/payments — Create a Razorpay order
-// POST /api/payments/verify — Verify payment after completion
-
+// POST /api/payments — create a Razorpay order for the signed-in student.
 import { NextResponse } from 'next/server'
 import Razorpay from 'razorpay'
-import crypto from 'crypto'
+import { PLANS } from '../../../lib/plans'
+import { getRequestUser } from '../../../lib/server-auth'
 
-function getRazorpay() {
-  return new Razorpay({
-    key_id: process.env.RAZORPAY_KEY_ID,
-    key_secret: process.env.RAZORPAY_KEY_SECRET
-  })
-}
+export const dynamic = 'force-dynamic'
 
-const PLANS = {
-  monthly_99: { amount: 9900, currency: 'INR', description: 'Monthly Plan - ₹99/month' },
-  yearly_799: { amount: 79900, currency: 'INR', description: 'Annual Plan - ₹799/year' },
-  single_subject_29: { amount: 2900, currency: 'INR', description: 'Single Subject - ₹29/month' }
-}
-
-// Create order
 export async function POST(request) {
   try {
-    const { plan, studentId, studentName, studentPhone } = await request.json()
+    const { user, profile } = await getRequestUser(request)
+    if (!user || !profile) return NextResponse.json({ error: 'Please log in again' }, { status: 401 })
+    if (profile.role !== 'student') return NextResponse.json({ error: 'Only student accounts can subscribe' }, { status: 403 })
 
-    if (!PLANS[plan]) {
-      return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
-    }
+    const { plan, subjectId } = await request.json()
+    const details = PLANS[plan]
+    if (!details) return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
+    if (plan === 'single_subject_29' && !subjectId) return NextResponse.json({ error: 'Subject is required' }, { status: 400 })
 
-    const planDetails = PLANS[plan]
-
-    const razorpay = getRazorpay()
+    const razorpay = new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET })
     const order = await razorpay.orders.create({
-      amount: planDetails.amount,
-      currency: planDetails.currency,
-      receipt: `lms_${studentId}_${Date.now()}`,
-      notes: {
-        student_id: studentId,
-        plan: plan,
-        student_name: studentName
-      }
+      amount: details.amount,
+      currency: details.currency,
+      receipt: `apd_${Date.now()}`,
+      // Notes are read back (server-side) during verification, so the client can't change the plan.
+      notes: { student_id: user.id, plan, subject_id: subjectId ? String(subjectId) : '' },
     })
 
     return NextResponse.json({
@@ -47,11 +31,7 @@ export async function POST(request) {
       amount: order.amount,
       currency: order.currency,
       keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-      prefill: {
-        name: studentName,
-        contact: studentPhone
-      },
-      notes: order.notes
+      prefill: { name: profile.name_en, contact: profile.phone || user.phone },
     })
   } catch (error) {
     console.error('Razorpay order error:', error)

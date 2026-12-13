@@ -1,12 +1,42 @@
 'use client'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { useAppStore } from '../../lib/store'
+import { supabase } from '../../lib/supabase'
 import StatCard from '../ui/StatCard'
-import { Video, FileText, Shield, Upload, CheckCircle, Clock } from 'lucide-react'
+import { Card } from '../ui/AppShell'
+import { Video, FileText, Shield, Upload, CheckCircle, ChevronRight } from 'lucide-react'
 
 export default function ContentMgrDashboard() {
   const { t } = useTranslation()
-  const { profile } = useAppStore()
+  const [d, setD] = useState(null)
+
+  useEffect(() => {
+    const load = async () => {
+      const today = new Date(); today.setHours(0, 0, 0, 0)
+      const [lessons, questions, stds] = await Promise.all([
+        supabase.from('lessons').select('id, title_en, status, created_at, chapter_id, chapters(title_en, subjects(name_en, standards(number)))').order('created_at', { ascending: false }),
+        supabase.from('questions').select('id, chapter_id', { count: 'exact' }),
+        supabase.from('standards').select('id, number, subjects(id, chapters(id))').order('number'),
+      ])
+      const L = lessons.data || []
+      const Q = questions.data || []
+      const coverage = (stds.data || []).map((s) => {
+        const chapterIds = s.subjects.flatMap((x) => x.chapters.map((c) => c.id))
+        const withLessons = new Set(L.filter((l) => l.status === 'published' && chapterIds.includes(l.chapter_id)).map((l) => l.chapter_id))
+        const withQuiz = new Set(Q.filter((q) => chapterIds.includes(q.chapter_id)).map((q) => q.chapter_id))
+        return { std: s.number, chapters: chapterIds.length, lessons: withLessons.size, quizzes: withQuiz.size }
+      })
+      setD({
+        videos: L.filter((l) => l.status === 'published').length,
+        questions: questions.count ?? Q.length,
+        pending: L.filter((l) => l.status === 'review'),
+        drafts: L.filter((l) => ['draft', 'recording', 'editing'].includes(l.status)).length,
+        coverage,
+      })
+    }
+    load()
+  }, [])
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -16,74 +46,59 @@ export default function ContentMgrDashboard() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard title={t('videosUploaded')} value="234" icon={Video} trend={6} />
-        <StatCard title={t('quizzesCreated')} value="89" icon={FileText} trend={12} />
-        <StatCard title={t('pendingReview')} value="7" icon={Shield} />
-        <StatCard title="Published Today" value="3" icon={CheckCircle} />
+        <StatCard title="Published Lessons" value={d?.videos ?? '—'} icon={Video} />
+        <StatCard title="Quiz Questions" value={d?.questions ?? '—'} icon={FileText} color="brand-clay" />
+        <StatCard title="Pending Review" value={d?.pending.length ?? '—'} icon={Shield} color="purple-600" />
+        <StatCard title="In Production" value={d?.drafts ?? '—'} subtitle="draft · recording · editing" icon={CheckCircle} color="green-600" />
       </div>
 
-      {/* Content Pipeline */}
-      <div className="grid lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-white rounded-xl border border-brand-grey p-6">
-          <h2 className="font-bold text-brand-granite mb-4">Pending Review</h2>
-          <div className="space-y-3">
-            {[
-              { title: 'Chapter 9: Probability — Video Lesson', type: 'video', subject: 'Maths', std: '10th', time: '2h ago' },
-              { title: 'Electricity Quiz (15 questions)', type: 'quiz', subject: 'Science', std: '10th', time: '4h ago' },
-              { title: 'Coordinate Geometry — Practice Set', type: 'quiz', subject: 'Maths', std: '10th', time: '1d ago' },
-            ].map((item, i) => (
-              <div key={i} className="flex items-center gap-3 p-3 bg-yellow-50 rounded-lg">
-                {item.type === 'video' ? <Video className="w-4 h-4 text-yellow-600" /> : <FileText className="w-4 h-4 text-yellow-600" />}
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-brand-granite">{item.title}</p>
-                  <p className="text-xs text-brand-clay">{item.subject} &middot; {item.std} &middot; {item.time}</p>
+      <div className="grid lg:grid-cols-2 gap-6">
+        <Card title="Pending Review">
+          {!d?.pending.length ? (
+            <p className="text-sm text-brand-clay">Nothing waiting for review.</p>
+          ) : (
+            <div className="space-y-2">
+              {d.pending.slice(0, 5).map((l) => (
+                <div key={l.id} className="flex items-center gap-3 p-3 bg-yellow-50 rounded-lg">
+                  <Video className="w-4 h-4 text-yellow-600" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-brand-granite truncate">{l.title_en}</p>
+                    <p className="text-xs text-brand-clay">{l.chapters?.subjects?.name_en} · {l.chapters?.subjects?.standards?.number}th</p>
+                  </div>
                 </div>
-                <button className="px-3 py-1 bg-brand-orange text-white text-xs font-medium rounded-lg hover:bg-brand-clay transition-colors">
-                  Review
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+              ))}
+              <Link href="/content-mgr/review" className="flex items-center justify-end gap-1 text-sm font-medium text-brand-orange pt-1">
+                Review all <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+          )}
+        </Card>
 
-        <div className="bg-white rounded-xl border border-brand-grey p-6">
-          <h2 className="font-bold text-brand-granite mb-4">Content Coverage</h2>
+        <Card title="Content Coverage">
           <div className="space-y-4">
-            {[
-              { std: '10th Standard', total: 40, done: 34 },
-              { std: '9th Standard', total: 38, done: 22 },
-              { std: '11th Standard', total: 42, done: 15 },
-              { std: '12th Standard', total: 44, done: 8 },
-            ].map((item, i) => (
-              <div key={i}>
+            {(d?.coverage || []).map((c) => (
+              <div key={c.std}>
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="text-brand-granite font-medium">{item.std}</span>
-                  <span className="text-brand-clay">{item.done}/{item.total} chapters</span>
+                  <span className="font-medium">{c.std}th Standard</span>
+                  <span className="text-brand-clay">{c.lessons}/{c.chapters} chapters with lessons · {c.quizzes} with quizzes</span>
                 </div>
-                <div className="h-2.5 bg-brand-grey rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{
-                      width: `${Math.round(item.done / item.total * 100)}%`,
-                      backgroundColor: item.done / item.total > 0.7 ? '#22c55e' : item.done / item.total > 0.4 ? '#FF4A13' : '#B8563B'
-                    }}
-                  />
+                <div className="h-2 bg-brand-grey rounded-full overflow-hidden">
+                  <div className="h-full bg-brand-orange" style={{ width: `${c.chapters ? (c.lessons / c.chapters) * 100 : 0}%` }} />
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       </div>
 
-      {/* Upload CTA */}
-      <div className="bg-brand-granite rounded-xl p-8 text-center text-white">
-        <Upload className="w-10 h-10 mx-auto mb-3 text-brand-orange" />
-        <h3 className="font-bold text-lg mb-1">Upload New Content</h3>
-        <p className="text-sm text-brand-blue mb-4">Drag and drop videos or create quizzes for any chapter</p>
-        <button className="px-6 py-2.5 bg-brand-orange text-white rounded-lg font-semibold text-sm hover:bg-brand-clay transition-colors">
-          Upload Video
-        </button>
-      </div>
+      <Link href="/admin/content" className="mt-6 flex items-center gap-4 bg-brand-granite text-white rounded-xl p-6 hover:bg-black transition-colors">
+        <Upload className="w-8 h-8 text-brand-orange" />
+        <div className="flex-1">
+          <h3 className="font-bold">Upload New Content</h3>
+          <p className="text-sm text-brand-blue">Upload videos or create quizzes for any chapter</p>
+        </div>
+        <ChevronRight className="w-5 h-5" />
+      </Link>
     </div>
   )
 }

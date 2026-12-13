@@ -1,50 +1,52 @@
+// POST /api/payments/verify — verify Razorpay signature and activate the subscription.
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
+import Razorpay from 'razorpay'
+import { PLANS, expiryFor } from '../../../../lib/plans'
+import { getRequestUser, getSupabaseAdmin } from '../../../../lib/server-auth'
 
-function getSupabaseAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_ROLE_KEY
-  )
-}
+export const dynamic = 'force-dynamic'
 
 export async function POST(request) {
   try {
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, plan, studentId, subjectId } = await request.json()
+    const { user } = await getRequestUser(request)
+    if (!user) return NextResponse.json({ error: 'Please log in again' }, { status: 401 })
 
-    // Verify signature
-    const body = razorpay_order_id + '|' + razorpay_payment_id
-    const expectedSignature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-      .update(body)
-      .digest('hex')
-
-    if (expectedSignature !== razorpay_signature) {
-      return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 })
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await request.json()
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return NextResponse.json({ error: 'Missing payment fields' }, { status: 400 })
     }
 
-    // Calculate expiry
-    const expiresAt = new Date()
-    if (plan === 'monthly_99') expiresAt.setMonth(expiresAt.getMonth() + 1)
-    else if (plan === 'yearly_799') expiresAt.setFullYear(expiresAt.getFullYear() + 1)
-    else expiresAt.setMonth(expiresAt.getMonth() + 1)
+    const expected = crypto
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest('hex')
+    const valid =
+      expected.length === razorpay_signature.length &&
+      crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(razorpay_signature))
+    if (!valid) return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 })
 
-    const amounts = { monthly_99: 9900, yearly_799: 79900, single_subject_29: 2900 }
+    // Trust the order notes we wrote server-side, not the request body.
+    const razorpay = new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET })
+    const order = await razorpay.orders.fetch(razorpay_order_id)
+    const { plan, student_id, subject_id } = order.notes || {}
+    if (!PLANS[plan] || student_id !== user.id) {
+      return NextResponse.json({ error: 'Order does not belong to this account' }, { status: 403 })
+    }
 
-    // Create subscription record
-    const supabaseAdmin = getSupabaseAdmin()
-    const { data, error } = await supabaseAdmin
-      .from('subscriptions')
-      .insert({
-        student_id: studentId,
-        plan,
-        subject_id: subjectId || null,
-        razorpay_payment_id,
-        amount_paise: amounts[plan],
-        expires_at: expiresAt.toISOString()
-      })
+    const db = getSupabaseAdmin()
+    const { data: existing } = await db.from('subscriptions').select('id, expires_at').eq('razorpay_payment_id', razorpay_payment_id).maybeSingle()
+    if (existing) return NextResponse.json({ success: true, expiresAt: existing.expires_at })
 
+    const expiresAt = expiryFor(plan)
+    const { error } = await db.from('subscriptions').insert({
+      student_id: user.id,
+      plan,
+      subject_id: subject_id ? Number(subject_id) : null,
+      razorpay_payment_id,
+      amount_paise: PLANS[plan].amount,
+      expires_at: expiresAt.toISOString(),
+    })
     if (error) throw error
 
     return NextResponse.json({ success: true, expiresAt: expiresAt.toISOString() })

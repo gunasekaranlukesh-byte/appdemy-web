@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Appdemy</string>
+    <string name="title_activity_main">Appdemy</string>
+    <string name="package_name">in.appdemy.app</string>
+    <string name="custom_url_scheme">in.appdemy.app</string>
+</resources>

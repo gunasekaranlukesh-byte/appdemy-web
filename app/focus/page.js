@@ -4,13 +4,11 @@ import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../lib/store'
 import { attention } from '../../lib/supabase'
-import Navbar from '../../components/ui/Navbar'
-import Sidebar from '../../components/ui/Sidebar'
 import { Brain, Eye, TrendingUp, Clock, ChevronRight, Calendar } from 'lucide-react'
 
 export default function FocusPage() {
   const { t } = useTranslation()
-  const { profile, sidebarOpen } = useAppStore()
+  const { profile } = useAppStore()
   const [weeklyData, setWeeklyData] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -28,12 +26,25 @@ export default function FocusPage() {
     if (profile?.id) load()
   }, [profile?.id])
 
-  // Fallback weekly data for demo
-  const displayData = weeklyData.length > 0 ? weeklyData.map(d => ({
-    day: new Date(d.started_at).toLocaleDateString('en-IN', { weekday: 'short' }),
-    avgScore: d.avg_score || 0,
-    sessions: 1,
-  })) : [
+  // Group sessions into the last 7 days (one bar per day)
+  const grouped = (() => {
+    const days = []
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000)
+      days.push({ key: d.toDateString(), day: d.toLocaleDateString('en-IN', { weekday: 'short' }), scores: [] })
+    }
+    weeklyData.forEach((s) => {
+      const bucket = days.find((d) => d.key === new Date(s.started_at).toDateString())
+      if (bucket && s.avg_score != null) bucket.scores.push(s.avg_score)
+    })
+    return days.map((d) => ({
+      day: d.day,
+      sessions: d.scores.length,
+      avgScore: d.scores.length ? Math.round(d.scores.reduce((a, b) => a + b, 0) / d.scores.length) : 0,
+    }))
+  })()
+  const hasData = grouped.some((d) => d.sessions > 0)
+  const displayData = hasData ? grouped : [
     { day: 'Mon', avgScore: 82, sessions: 4 },
     { day: 'Tue', avgScore: 75, sessions: 3 },
     { day: 'Wed', avgScore: 88, sessions: 5 },
@@ -43,17 +54,15 @@ export default function FocusPage() {
     { day: 'Sun', avgScore: 65, sessions: 1 },
   ]
 
-  const avgFocus = displayData.length > 0
-    ? Math.round(displayData.reduce((s, d) => s + d.avgScore, 0) / displayData.length)
+  const activeDays = displayData.filter((d) => d.sessions > 0)
+  const avgFocus = activeDays.length > 0
+    ? Math.round(activeDays.reduce((s, d) => s + d.avgScore, 0) / activeDays.length)
     : 0
 
   const bestDay = displayData.reduce((best, d) => d.avgScore > (best?.avgScore || 0) ? d : best, displayData[0])
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <Sidebar />
-      <main className={`transition-all duration-200 pt-4 pb-8 px-4 lg:px-6 ${sidebarOpen ? 'lg:ml-56' : 'lg:ml-16'}`}>
+    <>
         <div className="max-w-5xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-2 text-sm text-brand-clay mb-6">
@@ -63,11 +72,16 @@ export default function FocusPage() {
           </div>
 
           <h1 className="text-2xl font-bold text-brand-granite mb-6">{t('concentration')}</h1>
+          {!loading && !hasData && (
+            <div className="mb-4 p-3 rounded-lg bg-orange-50 border border-orange-200 text-sm text-brand-clay">
+              Showing sample data. Watch a lesson with focus tracking on to see your own trend.
+            </div>
+          )}
 
           {/* Summary Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="bg-white rounded-xl border border-brand-grey p-5">
-              <Brain className="v-6 h-6 text-brand-orange mb-2" />
+              <Brain className="w-6 h-6 text-brand-orange mb-2" />
               <p className="text-2xl font-bold text-brand-granite">{avgFocus}%</p>
               <p className="text-xs text-brand-clay">{t('avgAttention')}</p>
             </div>
@@ -131,7 +145,6 @@ export default function FocusPage() {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+    </>
   )
 }
