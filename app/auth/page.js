@@ -1,18 +1,27 @@
 'use client'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { auth, supabase, isSupabaseConfigured } from '../../lib/supabase'
 import { useAppStore } from '../../lib/store'
-import { BookOpen, Phone, ArrowRight, Loader2 } from 'lucide-react'
+import { BookOpen, Phone, Mail, ArrowRight, Loader2 } from 'lucide-react'
 
 function AuthForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { t } = useTranslation()
-  const { setUser, setProfile } = useAppStore()
+  const { setUser, setProfile, user: storeUser, profile: storeProfile, loading: authLoading } = useAppStore()
+
+  // Returning from an email magic link: the session is already set by the auth listener
+  useEffect(() => {
+    if (authLoading || !storeUser) return
+    if (storeProfile) router.replace('/dashboard')
+    else setStep('profile')
+  }, [authLoading, storeUser, storeProfile])
 
   const [step, setStep] = useState('phone') // 'phone' | 'otp' | 'profile'
+  const [method, setMethod] = useState('phone') // 'phone' | 'email'
+  const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
   const [name, setName] = useState('')
@@ -21,19 +30,24 @@ function AuthForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+
   const handleSendOTP = async (e) => {
     e.preventDefault()
     setError('')
     setLoading(true)
 
-    const formattedPhone = phone.startsWith('+91') ? phone : `+91${phone.replace(/\D/g, '')}`
-    if (formattedPhone.length < 13) {
-      setError('Please enter a valid 10-digit phone number')
-      setLoading(false)
-      return
-    }
-
     try {
+      if (method === 'email') {
+        const { error: otpError } = await auth.sendEmailOTP(email.trim().toLowerCase())
+        if (otpError) throw otpError
+        setStep('otp')
+        return
+      }
+      const formattedPhone = phone.startsWith('+91') ? phone : `+91${phone.replace(/\D/g, '')}`
+      if (formattedPhone.length < 13) {
+        throw new Error('Please enter a valid 10-digit phone number')
+      }
       const { error: otpError } = await auth.sendOTP(formattedPhone)
       if (otpError) throw otpError
       setStep('otp')
@@ -52,7 +66,9 @@ function AuthForm() {
     const formattedPhone = phone.startsWith('+91') ? phone : `+91${phone.replace(/\D/g, '')}`
 
     try {
-      const { data, error: verifyError } = await auth.verifyOTP(formattedPhone, otp)
+      const { data, error: verifyError } = method === 'email'
+        ? await auth.verifyEmailOTP(email.trim().toLowerCase(), otp)
+        : await auth.verifyOTP(formattedPhone, otp)
       if (verifyError) throw verifyError
 
       // Check if profile exists
@@ -84,7 +100,7 @@ function AuthForm() {
         .from('profiles')
         .insert({
           id: user.id,
-          phone: user.phone,
+          phone: user.phone || null,
           name_en: name,
           role: role,
           standard_id: role === 'student' && standard ? Number(standard) : null,
@@ -137,6 +153,26 @@ function AuthForm() {
           {/* Step: Phone */}
           {step === 'phone' && (
             <form onSubmit={handleSendOTP}>
+              <div className="flex bg-brand-grey rounded-lg p-1 mb-4 text-sm font-semibold">
+                {[['phone', 'Phone'], ['email', 'Email']].map(([id, label]) => (
+                  <button key={id} type="button" onClick={() => { setMethod(id); setError('') }} className={`flex-1 py-2 rounded-md ${method === id ? 'bg-white shadow text-brand-granite' : 'text-brand-clay'}`}>{label}</button>
+                ))}
+              </div>
+              {method === 'email' ? (
+                <>
+                  <label className="block text-sm font-medium text-brand-granite mb-2">Email address</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    className="w-full px-4 py-3 mb-4 border border-brand-grey rounded-lg text-base focus:ring-2 focus:ring-brand-orange focus:border-transparent outline-none"
+                    autoFocus
+                  />
+                </>
+              ) : (
+              <>
               <label className="block text-sm font-medium text-brand-granite mb-2">
                 {t('phoneLabel')}
               </label>
@@ -152,13 +188,15 @@ function AuthForm() {
                   autoFocus
                 />
               </div>
+              </>
+              )}
               <button
                 type="submit"
-                disabled={loading || phone.replace(/\D/g, '').length < 10}
+                disabled={loading || (method === 'email' ? !emailValid : phone.replace(/\D/g, '').length < 10)}
                 className="w-full py-3 bg-brand-orange text-white rounded-lg font-semibold text-sm hover:bg-brand-clay transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
-                {t('sendOTP')}
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : method === 'email' ? <Mail className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
+                {method === 'email' ? 'Send login code' : t('sendOTP')}
               </button>
               <p className="text-xs text-center text-brand-clay mt-4">{t('noAccount')}</p>
             </form>
@@ -168,7 +206,7 @@ function AuthForm() {
           {step === 'otp' && (
             <form onSubmit={handleVerifyOTP}>
               <p className="text-sm text-brand-clay mb-4">
-                OTP sent to +91{phone.replace(/\D/g, '')}
+                {method === 'email' ? <>Code sent to {email.trim()}. You can also tap the link in the email.</> : <>OTP sent to +91{phone.replace(/\D/g, '')}</>}
                 <button type="button" onClick={() => setStep('phone')} className="ml-2 text-brand-orange font-medium">
                   Change
                 </button>
@@ -179,10 +217,10 @@ function AuthForm() {
               <input
                 type="text"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 8))}
                 placeholder="000000"
                 className="w-full px-4 py-3 border border-brand-grey rounded-lg text-center text-2xl tracking-[0.5em] font-mono focus:ring-2 focus:ring-brand-orange focus:border-transparent outline-none mb-4"
-                maxLength={6}
+                maxLength={8}
                 autoFocus
               />
               <button
