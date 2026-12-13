@@ -11,8 +11,8 @@
     "db:push": "npx supabase db push"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
-    "@supabase/ssr": "^0.3.0",
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.42.0",
     "date-fns": "^3.6.0",
     "i18next": "^23.11.0",
