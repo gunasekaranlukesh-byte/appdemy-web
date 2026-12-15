@@ -12,11 +12,25 @@ function AuthForm() {
   const { t } = useTranslation()
   const { setUser, setProfile, user: storeUser, profile: storeProfile, loading: authLoading } = useAppStore()
 
-  // Returning from an email magic link: the session is already set by the auth listener
+  // Already signed in (e.g. returning from an email link, or app reopened): look the
+  // profile up ourselves instead of trusting the store, which may still be loading it.
   useEffect(() => {
     if (authLoading || !storeUser) return
-    if (storeProfile) router.replace('/dashboard')
-    else setStep('profile')
+    if (storeProfile) {
+      router.replace('/dashboard')
+      return
+    }
+    let cancelled = false
+    auth.getProfile(storeUser.id).then(({ data: existing }) => {
+      if (cancelled) return
+      if (existing) {
+        setProfile(existing)
+        router.replace('/dashboard')
+      } else {
+        setStep('profile')
+      }
+    })
+    return () => { cancelled = true }
   }, [authLoading, storeUser, storeProfile])
 
   const [step, setStep] = useState('phone') // 'phone' | 'otp' | 'profile'
@@ -125,7 +139,18 @@ function AuthForm() {
         .select()
         .single()
 
-      if (profileError) throw profileError
+      if (profileError) {
+        // Profile already exists (signed up earlier): just use it
+        if (profileError.code === '23505' || /duplicate key/i.test(profileError.message || '')) {
+          const { data: existing } = await auth.getProfile(user.id)
+          if (existing) {
+            setProfile(existing)
+            router.push('/dashboard')
+            return
+          }
+        }
+        throw profileError
+      }
       setProfile(profile)
       router.push('/dashboard')
     } catch (err) {
