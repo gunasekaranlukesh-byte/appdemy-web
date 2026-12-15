@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { GeminiLiveSession, liveSupported } from '../../lib/gemini-live'
-import { Mic, MicOff, PhoneOff, Send, Loader2, Sparkles, MessageSquareText, Radio } from 'lucide-react'
+import { Mic, MicOff, PhoneOff, Send, Loader2, Sparkles, MessageSquareText, Radio, Square, Headphones } from 'lucide-react'
 
 const STATE_LABEL = {
   idle: 'Tap to start talking',
@@ -51,6 +51,11 @@ export default function LiveTeacher({ chapterId, onSwitchToText }) {
   const [showTranscript, setShowTranscript] = useState(false)
   const [text, setText] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(null)
+  // Voice interrupt: on = speak over the teacher to interrupt (best with earphones);
+  // off = the mic is ignored while the teacher talks, use the Stop button instead.
+  const [voiceInterrupt, setVoiceInterrupt] = useState(() => {
+    try { return localStorage.getItem('apd-voice-interrupt') !== 'off' } catch { return true }
+  })
   const sessionRef = useRef(null)
   const metaRef = useRef({ sessionId: null, unsaved: [] })
   const timerRef = useRef(null)
@@ -82,6 +87,7 @@ export default function LiveTeacher({ chapterId, onSwitchToText }) {
         token: data.token,
         wsUrl: data.wsUrl,
         setup: data.setup,
+        allowBargeIn: voiceInterrupt,
         onState: setState,
         onLevel: setLevel,
         onCaption: ({ role, text: t }) => setCaptions((c) => ({ ...c, [role]: t, ...(role === 'student' ? { teacher: '' } : {}) })),
@@ -117,6 +123,13 @@ export default function LiveTeacher({ chapterId, onSwitchToText }) {
   }
 
   const end = () => sessionRef.current?.stop()
+  const stopTeacher = () => sessionRef.current?.interrupt()
+  const toggleVoiceInterrupt = () => {
+    const next = !voiceInterrupt
+    setVoiceInterrupt(next)
+    sessionRef.current?.setAllowBargeIn(next)
+    try { localStorage.setItem('apd-voice-interrupt', next ? 'on' : 'off') } catch {}
+  }
   const toggleMute = () => {
     const m = !muted
     setMuted(m)
@@ -185,7 +198,18 @@ export default function LiveTeacher({ chapterId, onSwitchToText }) {
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Or type here…" className="flex-1 min-w-0 py-2.5 text-sm outline-none bg-transparent" />
               <button type="submit" disabled={!text.trim()} className="p-2 text-brand-orange disabled:opacity-30"><Send className="w-5 h-5" /></button>
             </form>
+            <div className="flex justify-center mb-3">
+              <button onClick={toggleVoiceInterrupt} className={`text-xs font-medium px-3 py-1.5 rounded-full border flex items-center gap-1.5 ${voiceInterrupt ? 'bg-white border-brand-grey text-brand-granite' : 'bg-brand-granite text-white border-brand-granite'}`}>
+                <Headphones className="w-3.5 h-3.5" />
+                {voiceInterrupt ? 'Voice interrupt: on' : 'Voice interrupt: off · use Stop'}
+              </button>
+            </div>
             <div className="flex items-center justify-center gap-4">
+              {state === 'speaking' && (
+                <button onClick={stopTeacher} className="w-12 h-12 rounded-full bg-brand-granite text-white flex items-center justify-center shadow" title="Stop the teacher">
+                  <Square className="w-5 h-5" />
+                </button>
+              )}
               <button onClick={() => setShowTranscript((s) => !s)} className={`w-12 h-12 rounded-full flex items-center justify-center border ${showTranscript ? 'bg-brand-granite text-white border-brand-granite' : 'bg-white border-brand-grey'}`} title="Transcript">
                 <MessageSquareText className="w-5 h-5" />
               </button>

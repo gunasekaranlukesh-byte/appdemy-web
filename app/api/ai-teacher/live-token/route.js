@@ -55,7 +55,15 @@ export async function POST(request) {
       inputAudioTranscription: {},
       outputAudioTranscription: {},
       sessionResumption: {},
-      realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: 700, prefixPaddingMs: 200 } },
+      // LOW start sensitivity: needs clearer speech before deciding the student is talking,
+      // so speaker echo / background noise doesn't cut the teacher off.
+      realtimeInputConfig: {
+        automaticActivityDetection: {
+          startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
+          silenceDurationMs: 700,
+          prefixPaddingMs: 300,
+        },
+      },
     }
 
     const minutes = Math.min(Math.max(Number(settings.liveMinutes) || 10, 2), 30)
