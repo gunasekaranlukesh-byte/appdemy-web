@@ -39,6 +39,8 @@ function AuthForm() {
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
   const [emailLink, setEmailLink] = useState('')
+  const [usePassword, setUsePassword] = useState(false)
+  const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [role, setRole] = useState(['student', 'teacher', 'parent'].includes(searchParams.get('role')) ? searchParams.get('role') : 'student')
   const [standard, setStandard] = useState('')
@@ -99,6 +101,21 @@ function AuthForm() {
       await completeLogin(data.user)
     } catch (err) {
       setError(err.message || 'Invalid OTP. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handlePasswordLogin = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      const { data, error: pwError } = await auth.signInWithPassword(email.trim().toLowerCase(), password)
+      if (pwError) throw pwError
+      await completeLogin(data.user)
+    } catch (err) {
+      setError(/invalid/i.test(err.message || '') ? 'Wrong email or password.' : err.message)
     } finally {
       setLoading(false)
     }
@@ -193,7 +210,7 @@ function AuthForm() {
 
           {/* Step: Phone */}
           {step === 'phone' && (
-            <form onSubmit={handleSendOTP}>
+            <form onSubmit={method === 'email' && usePassword ? handlePasswordLogin : handleSendOTP}>
               <div className="flex bg-brand-grey rounded-lg p-1 mb-4 text-sm font-semibold">
                 {[['phone', 'Phone'], ['email', 'Email']].map(([id, label]) => (
                   <button key={id} type="button" onClick={() => { setMethod(id); setError('') }} className={`flex-1 py-2 rounded-md ${method === id ? 'bg-white shadow text-brand-granite' : 'text-brand-clay'}`}>{label}</button>
@@ -211,6 +228,18 @@ function AuthForm() {
                     className="w-full px-4 py-3 mb-4 border border-brand-grey rounded-lg text-base focus:ring-2 focus:ring-brand-orange focus:border-transparent outline-none"
                     autoFocus
                   />
+                  {usePassword && (
+                    <>
+                      <label className="block text-sm font-medium text-brand-granite mb-2">Password</label>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoComplete="current-password"
+                        className="w-full px-4 py-3 mb-4 border border-brand-grey rounded-lg text-base focus:ring-2 focus:ring-brand-orange focus:border-transparent outline-none"
+                      />
+                    </>
+                  )}
                 </>
               ) : (
               <>
@@ -233,12 +262,17 @@ function AuthForm() {
               )}
               <button
                 type="submit"
-                disabled={loading || (method === 'email' ? !emailValid : phone.replace(/\D/g, '').length < 10)}
+                disabled={loading || (method === 'email' ? !emailValid || (usePassword && password.length < 6) : phone.replace(/\D/g, '').length < 10)}
                 className="w-full py-3 bg-brand-orange text-white rounded-lg font-semibold text-sm hover:bg-brand-clay transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : method === 'email' ? <Mail className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
-                {method === 'email' ? 'Send login code' : t('sendOTP')}
+                {method === 'email' ? (usePassword ? 'Log in' : 'Send login code') : t('sendOTP')}
               </button>
+              {method === 'email' && (
+                <button type="button" onClick={() => { setUsePassword(!usePassword); setError('') }} className="block mx-auto mt-3 text-xs font-semibold text-brand-orange">
+                  {usePassword ? 'Use a login code instead' : 'Have a password? Log in with password'}
+                </button>
+              )}
               <p className="text-xs text-center text-brand-clay mt-4">{t('noAccount')}</p>
             </form>
           )}
