@@ -24,6 +24,7 @@ function AuthForm() {
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
+  const [emailLink, setEmailLink] = useState('')
   const [name, setName] = useState('')
   const [role, setRole] = useState(['student', 'teacher', 'parent'].includes(searchParams.get('role')) ? searchParams.get('role') : 'student')
   const [standard, setStandard] = useState('')
@@ -58,6 +59,17 @@ function AuthForm() {
     }
   }
 
+  const completeLogin = async (sessionUser) => {
+    const { data: profile } = await auth.getProfile(sessionUser.id)
+    setUser(sessionUser)
+    if (profile) {
+      setProfile(profile)
+      router.push('/dashboard')
+    } else {
+      setStep('profile') // new user: create profile
+    }
+  }
+
   const handleVerifyOTP = async (e) => {
     e.preventDefault()
     setError('')
@@ -70,20 +82,24 @@ function AuthForm() {
         ? await auth.verifyEmailOTP(email.trim().toLowerCase(), otp)
         : await auth.verifyOTP(formattedPhone, otp)
       if (verifyError) throw verifyError
-
-      // Check if profile exists
-      const { data: profile } = await auth.getProfile(data.user.id)
-      if (profile) {
-        setUser(data.user)
-        setProfile(profile)
-        router.push('/dashboard')
-      } else {
-        // New user — need to create profile
-        setUser(data.user)
-        setStep('profile')
-      }
+      await completeLogin(data.user)
     } catch (err) {
       setError(err.message || 'Invalid OTP. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleVerifyLink = async () => {
+    setError('')
+    setLoading(true)
+    try {
+      const { data, error: linkError } = await auth.verifyEmailLink(emailLink)
+      if (linkError) throw linkError
+      if (!data?.user) throw new Error('That link has expired or was already used. Tap "Change" and send a new one.')
+      await completeLogin(data.user)
+    } catch (err) {
+      setError(/expired|invalid/i.test(err.message || '') ? 'That link has expired or was already used. Tap "Change" and send a new one.' : err.message)
     } finally {
       setLoading(false)
     }
@@ -206,13 +222,13 @@ function AuthForm() {
           {step === 'otp' && (
             <form onSubmit={handleVerifyOTP}>
               <p className="text-sm text-brand-clay mb-4">
-                {method === 'email' ? <>Code sent to {email.trim()}. You can also tap the link in the email.</> : <>OTP sent to +91{phone.replace(/\D/g, '')}</>}
+                {method === 'email' ? <>Email sent to {email.trim()}.</> : <>OTP sent to +91{phone.replace(/\D/g, '')}</>}
                 <button type="button" onClick={() => setStep('phone')} className="ml-2 text-brand-orange font-medium">
                   Change
                 </button>
               </p>
               <label className="block text-sm font-medium text-brand-granite mb-2">
-                {t('enterOTP')}
+                {method === 'email' ? 'Enter the code from the email' : t('enterOTP')}
               </label>
               <input
                 type="text"
@@ -231,6 +247,30 @@ function AuthForm() {
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
                 {t('verifyOTP')}
               </button>
+              {method === 'email' && (
+                <div className="mt-6 pt-5 border-t border-brand-grey">
+                  <p className="text-sm font-medium text-brand-granite mb-1">Got a link instead of a code?</p>
+                  <p className="text-xs text-brand-clay mb-3">
+                    Don&apos;t tap it. Press and hold the button in the email (right-click on a computer) → <b>Copy Link</b>, then paste it here.
+                  </p>
+                  <textarea
+                    value={emailLink}
+                    onChange={(e) => setEmailLink(e.target.value)}
+                    placeholder="https://…supabase.co/auth/v1/verify?token=…"
+                    rows={2}
+                    className="w-full px-3 py-2 border border-brand-grey rounded-lg text-xs font-mono focus:ring-2 focus:ring-brand-orange outline-none mb-3"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleVerifyLink}
+                    disabled={loading || !emailLink.includes('token')}
+                    className="w-full py-3 bg-brand-granite text-white rounded-lg font-semibold text-sm disabled:opacity-40 flex items-center justify-center gap-2"
+                  >
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+                    Log in with link
+                  </button>
+                </div>
+              )}
             </form>
           )}
 
