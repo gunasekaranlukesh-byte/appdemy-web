@@ -6,7 +6,7 @@ import { useAppStore } from '../../lib/store'
 import { canPurchaseInApp } from '../../lib/platform'
 import {
   Home, BookOpen, HelpCircle, Brain, BarChart2,
-  Users, FileText, Settings, Video, Shield, Layers, CreditCard, Activity, Mic
+  Users, FileText, Settings, Video, Shield, Layers, CreditCard, Activity, Mic, Library
 } from 'lucide-react'
 
 const NAV_ITEMS = {
@@ -38,6 +38,7 @@ const NAV_ITEMS = {
     { href: '/admin/analytics', icon: BarChart2, label: 'analytics' },
     { href: '/admin/revenue', icon: Layers, label: 'revenue' },
     { href: '/admin/content', icon: Video, label: 'content' },
+    { href: '/admin/curriculum', icon: Library, label: 'courseLibrary' },
     { href: '/admin/ai-teacher', icon: Mic, label: 'aiTeacher' },
     { href: '/admin/settings', icon: Settings, label: 'settings' },
   ],
@@ -45,12 +46,14 @@ const NAV_ITEMS = {
     { href: '/dashboard', icon: Home, label: 'dashboard' },
     { href: '/ask', icon: Mic, label: 'tryAiTeacher' },
     { href: '/admin/content', icon: Layers, label: 'content' },
+    { href: '/admin/curriculum', icon: Library, label: 'courseLibrary' },
     { href: '/content-mgr/review', icon: Shield, label: 'pendingReview' },
   ],
   super_admin: [
     { href: '/dashboard', icon: Home, label: 'dashboard' },
     { href: '/ask', icon: Mic, label: 'tryAiTeacher' },
     { href: '/admin/content', icon: Layers, label: 'content' },
+    { href: '/admin/curriculum', icon: Library, label: 'courseLibrary' },
     { href: '/admin/users', icon: Users, label: 'users' },
     { href: '/admin/analytics', icon: BarChart2, label: 'analytics' },
     { href: '/admin/revenue', icon: CreditCard, label: 'revenue' },

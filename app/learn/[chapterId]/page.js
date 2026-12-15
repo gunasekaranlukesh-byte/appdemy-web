@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../lib/store'
 import { curriculum, progress, attention } from '../../../lib/supabase'
-import { Play, Pause, Eye, Brain, ChevronRight, ChevronLeft, MessageCircle, HelpCircle, Mic } from 'lucide-react'
+import { Play, Pause, Eye, Brain, ChevronRight, ChevronLeft, MessageCircle, HelpCircle, Mic, CheckCircle2 } from 'lucide-react'
+import InteractiveLesson from '../../../components/lesson/InteractiveLesson'
 
 function LessonPlayer() {
   const router = useRouter()
@@ -13,7 +14,7 @@ function LessonPlayer() {
   const searchParams = useSearchParams()
   const lessonId = searchParams.get('lesson')
   const { t } = useTranslation()
-  const { profile, hasAccess } = useAppStore()
+  const { profile, hasAccess, lang } = useAppStore()
 
   const [lessons, setLessons] = useState([])
   const [currentLesson, setCurrentLesson] = useState(null)
@@ -104,6 +105,46 @@ function LessonPlayer() {
     title_ta: 'மெய் எண்கள் அறிமுகம்',
     duration_seconds: 900,
     video_url: null,
+  }
+
+  // ── Interactive (text) lessons ─────────────────────────
+  if (currentLesson?.type === 'interactive' && currentLesson?.content_json?.blocks?.length) {
+    const idx = lessons.findIndex((l) => l.id === currentLesson.id)
+    const nextLesson = lessons[idx + 1]
+    const titleOf = (l) => (lang === 'ta' && l.title_ta) || l.title_en
+    return (
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-center gap-2 text-sm text-brand-clay mb-3">
+          <Link href="/dashboard" className="hover:text-brand-orange">{t('dashboard')}</Link>
+          <ChevronRight className="w-4 h-4" />
+          <Link href="/learn" className="hover:text-brand-orange">{t('lessons')}</Link>
+          <ChevronRight className="w-4 h-4" />
+          <span className="text-brand-granite font-medium truncate">{titleOf(currentLesson)}</span>
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-2 mb-2">
+          {lessons.map((l, i) => (
+            <Link key={l.id} href={`/learn/${chapterId}?lesson=${l.id}`}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${l.id === currentLesson.id ? 'bg-brand-orange text-white border-brand-orange' : 'bg-white border-brand-grey text-brand-granite'}`}>
+              {i + 1}. {titleOf(l)}
+            </Link>
+          ))}
+          <Link href={`/quizzes/${chapterId}`} className="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border border-brand-granite bg-brand-granite text-white flex items-center gap-1">
+            <CheckCircle2 className="w-3.5 h-3.5" />{t('takeQuiz')}
+          </Link>
+        </div>
+        <InteractiveLesson
+          lesson={currentLesson}
+          chapterId={chapterId}
+          lang={lang}
+          nextHref={nextLesson ? `/learn/${chapterId}?lesson=${nextLesson.id}` : null}
+          onComplete={async () => {
+            if (!profile?.id) return
+            await progress.updateLessonProgress(profile.id, currentLesson.id, 100, 0)
+            await progress.updateStreak(profile.id)
+          }}
+        />
+      </div>
+    )
   }
 
   return (

@@ -48,7 +48,7 @@ const FALLBACK_QUESTIONS = [
 export default function QuizPage() {
   const { chapterId } = useParams()
   const { t } = useTranslation()
-  const { profile } = useAppStore()
+  const { profile, lang } = useAppStore()
   const [isDemo, setIsDemo] = useState(false)
 
   const [questions, setQuestions] = useState([])
@@ -128,6 +128,8 @@ export default function QuizPage() {
   }
 
   const q = questions[currentQ]
+  const ta = lang === 'ta'
+  const diffLabel = (d) => (typeof d === 'number' ? (d <= 1 ? 'easy' : d === 2 ? 'medium' : 'hard') : d)
 
   return (
     <>
@@ -162,18 +164,18 @@ export default function QuizPage() {
               <div className="bg-white rounded-2xl border border-brand-grey p-6 mb-4">
                 <div className="flex items-center gap-2 mb-4">
                   <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                    q.difficulty === 'easy' ? 'bg-green-100 text-green-700' :
-                    q.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-700' :
+                    diffLabel(q.difficulty) === 'easy' ? 'bg-green-100 text-green-700' :
+                    diffLabel(q.difficulty) === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                     'bg-red-100 text-red-700'
                   }`}>
-                    {q.difficulty}
+                    {diffLabel(q.difficulty)}
                   </span>
                 </div>
-                <h2 className="text-lg font-bold text-brand-granite mb-2">{q.question_en}</h2>
-                <p className="text-sm text-brand-clay mb-6">{q.question_ta}</p>
+                <h2 className="text-lg font-bold text-brand-granite mb-2">{ta && q.question_ta ? q.question_ta : q.question_en}</h2>
+                <p className="text-sm text-brand-clay mb-6">{ta ? q.question_en : q.question_ta}</p>
 
                 <div className="space-y-3">
-                  {(q.options_json || []).map((option, i) => {
+                  {((ta && Array.isArray(q.options_ta) && q.options_ta.length) ? q.options_ta : (q.options_json || [])).map((option, i) => {
                     const isSelected = answers[currentQ] === i
                     const isCorrect = q.correct_index === i
                     const isAnswered = answers[currentQ] !== undefined
@@ -215,7 +217,7 @@ export default function QuizPage() {
               {showExplanation && q.explanation_en && (
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
                   <p className="text-sm font-medium text-blue-900">Explanation</p>
-                  <p className="text-sm text-blue-800 mt-1">{q.explanation_en}</p>
+                  <p className="text-sm text-blue-800 mt-1">{(ta && q.explanation_ta) || q.explanation_en}</p>
                 </div>
               )}
 
