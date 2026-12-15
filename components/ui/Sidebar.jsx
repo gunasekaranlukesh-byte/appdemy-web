@@ -21,6 +21,7 @@ const NAV_ITEMS = {
   ],
   teacher: [
     { href: '/dashboard', icon: Home, label: 'dashboard' },
+    { href: '/ask', icon: Mic, label: 'tryAiTeacher' },
     { href: '/doubts', icon: HelpCircle, label: 'doubts' },
     { href: '/teacher/students', icon: Users, label: 'students' },
     { href: '/teacher/analytics', icon: BarChart2, label: 'analytics' },
@@ -32,6 +33,7 @@ const NAV_ITEMS = {
   ],
   admin: [
     { href: '/dashboard', icon: Home, label: 'dashboard' },
+    { href: '/ask', icon: Mic, label: 'tryAiTeacher' },
     { href: '/admin/users', icon: Users, label: 'users' },
     { href: '/admin/analytics', icon: BarChart2, label: 'analytics' },
     { href: '/admin/revenue', icon: Layers, label: 'revenue' },
@@ -41,11 +43,13 @@ const NAV_ITEMS = {
   ],
   content_mgr: [
     { href: '/dashboard', icon: Home, label: 'dashboard' },
+    { href: '/ask', icon: Mic, label: 'tryAiTeacher' },
     { href: '/admin/content', icon: Layers, label: 'content' },
     { href: '/content-mgr/review', icon: Shield, label: 'pendingReview' },
   ],
   super_admin: [
     { href: '/dashboard', icon: Home, label: 'dashboard' },
+    { href: '/ask', icon: Mic, label: 'tryAiTeacher' },
     { href: '/admin/content', icon: Layers, label: 'content' },
     { href: '/admin/users', icon: Users, label: 'users' },
     { href: '/admin/analytics', icon: BarChart2, label: 'analytics' },
