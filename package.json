@@ -11,14 +11,14 @@
     "db:push": "npx supabase db push"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
-    "@supabase/ssr": "^0.3.0",
-    "@supabase/supabase-js": "^2.42.0",
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "date-fns": "^3.6.0",
     "i18next": "^23.11.0",
     "lucide-react": "^0.383.0",
     "next": "^14.2.0",
-    "razorpay": "^2.9.0",
+    "razorpay": "^2.9.9",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-i18next": "^14.1.0",
@@ -29,7 +29,7 @@
     "autoprefixer": "^10.4.0",
     "eslint": "^8.57.1",
     "eslint-config-next": "^14.2.35",
-    "postcss": "^8.4.0",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.0"
   },
   "engines": {
