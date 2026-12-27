@@ -22,6 +22,7 @@ function LessonPlayer() {
   const [focusScore, setFocusScore] = useState(85)
   const [sessionId, setSessionId] = useState(null)
   const [progressPercent, setProgressPercent] = useState(0)
+  const [loaded, setLoaded] = useState(false)
   const videoRef = useRef(null)
   const focusInterval = useRef(null)
   const focusRef = useRef(85)
@@ -40,6 +41,7 @@ function LessonPlayer() {
       } else if (lsns?.length) {
         setCurrentLesson(lsns[0])
       }
+      setLoaded(true)
     }
     if (chapterId) load()
   }, [chapterId, lessonId])
@@ -99,6 +101,17 @@ function LessonPlayer() {
 
   const focusColor = focusScore >= 75 ? 'text-green-500' : focusScore >= 50 ? 'text-yellow-500' : 'text-red-500'
 
+  // While the lesson loads, show a skeleton instead of flashing the video player
+  if (!loaded) {
+    return (
+      <div className="max-w-2xl mx-auto space-y-4 animate-pulse" aria-busy="true">
+        <div className="h-4 w-1/2 bg-brand-grey rounded" />
+        <div className="h-28 bg-brand-grey/70 rounded-2xl" />
+        <div className="h-40 bg-brand-grey/50 rounded-2xl" />
+      </div>
+    )
+  }
+
   // Fallback lesson data
   const lesson = currentLesson || {
     title_en: 'Introduction to Real Numbers',
@@ -133,6 +146,7 @@ function LessonPlayer() {
           </Link>
         </div>
         <InteractiveLesson
+          key={currentLesson.id}
           lesson={currentLesson}
           chapterId={chapterId}
           lang={lang}

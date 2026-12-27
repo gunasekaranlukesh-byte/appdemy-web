@@ -206,14 +206,21 @@ export default function InteractiveLesson({ lesson, chapterId, lang: initialLang
   const endRef = useRef(null)
   const L = UI[lang]
 
-  useEffect(() => { setShown(1); setGates({}); setScore({ right: 0, total: 0 }); setFinished(false) }, [lesson?.id])
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [shown, finished])
+  // The parent remounts this component per lesson (key={lesson.id}), so no reset effect is needed.
+  // (A reset effect here used to run after the first block's onGate and re-lock Continue.)
+  const didMount = useRef(false)
+  useEffect(() => {
+    if (!didMount.current) { didMount.current = true; return } // don't jump the page on open
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [shown, finished])
 
   const gate = (i) => (ok, correct) => {
     setGates((g) => (g[i] ? g : { ...g, [i]: ok }))
     if (typeof correct === 'boolean') setScore((s) => ({ right: s.right + (correct ? 1 : 0), total: s.total + 1 }))
   }
-  const currentOpen = !!gates[shown - 1]
+  // Reading blocks are always open; only questions and worked examples wait for the student.
+  const GATED = ['check', 'truefalse', 'example']
+  const currentOpen = !GATED.includes(blocks[shown - 1]?.type) || !!gates[shown - 1]
   const atEnd = shown >= blocks.length
   const progress = Math.round(((finished ? blocks.length : shown - (currentOpen ? 0 : 1)) / Math.max(1, blocks.length)) * 100)
 
