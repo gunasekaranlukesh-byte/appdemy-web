@@ -7,7 +7,7 @@
     "ios": "cap sync ios && cap open ios",
     "android": "cap sync android && cap open android",
     "sync": "cap sync",
-    "assets": "capacitor-assets generate --iconBackgroundColor '#FF4A13' --splashBackgroundColor '#FF4A13' --splashBackgroundColorDark '#292827'",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#2346FF' --splashBackgroundColor '#FFFFFF' --splashBackgroundColorDark '#0B0E1C'",
     "doctor": "cap doctor"
   },
   "dependencies": {

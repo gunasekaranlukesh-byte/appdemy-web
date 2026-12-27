@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/navigation'
 import { useAppStore } from '../../lib/store'
 import { auth } from '../../lib/supabase'
-import { BookOpen, Menu, X, Globe, LogOut, Bell } from 'lucide-react'
+import { Menu, X, Globe, LogOut, Bell } from 'lucide-react'
 
 export default function Navbar() {
   const router = useRouter()
@@ -38,10 +38,10 @@ export default function Navbar() {
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-brand-orange flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-bold text-brand-granite hidden sm:block">Appdemy</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/appdemy-icon.svg" alt="" className="w-8 h-8 rounded-lg" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/appdemy-wordmark.svg" alt="Appdemy" className="h-6 w-auto hidden sm:block" />
           </div>
         </div>
 
