@@ -127,7 +127,8 @@ function spoken(s, l = lang) {
 /* Natural teacher voice (Gemini, via /api/tts) with the device voice as a fallback */
 const player = new Audio(); player.preload = 'auto'
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
-let natural = null
+let natural = null // true once every line of this lesson is recorded
+let prep = { en: null, ta: null }
 const audioCache = new Map()
 function authToken() {
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.+-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); return v?.access_token || v?.currentSession?.access_token || null } } } catch (e) {}
@@ -137,13 +138,30 @@ function fetchVoice(text, l = lang) {
   const key = l + '|' + text
   if (audioCache.has(key)) return audioCache.get(key)
   const tok = authToken()
-  if (!tok || natural === false) return Promise.resolve(null)
+  if (!tok || !natural) return Promise.resolve(null)
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000)
   const p = fetch('/api/tts', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ text: spoken(text, l), lang: l }) })
-    .then(r => { clearTimeout(t); if (!r.ok) { if (r.status === 401 || r.status === 503) natural = false; throw new Error(r.status) } return r.blob() })
-    .then(b => { natural = true; voiceNote(); return URL.createObjectURL(b) })
+    .then(r => { clearTimeout(t); if (r.status !== 200) throw new Error(r.status); return r.blob() })
+    .then(b => URL.createObjectURL(b))
     .catch(() => { audioCache.delete(key); return null })
   audioCache.set(key, p); return p
+}
+const txl = (o, l) => (o && typeof o === 'object' && 'en' in o) ? (o[l] || o.en) : o
+function allLines(l) {
+  const out = [l === 'ta' ? 'சரி!' : 'Correct!', l === 'ta' ? 'மீண்டும் முயற்சி செய்யுங்கள்.' : 'Not quite. Try again.', l === 'ta' ? 'பாடம் நிறைவு! அருமை!' : 'Lesson complete! Well done!']
+  S.forEach(sc => sc.steps.forEach(st => {
+    if (st.say) out.push(txl(st.say, l)); if (st.hint) out.push(txl(st.hint, l))
+    if (st.quiz) { out.push(txl(st.quiz.q, l)); out.push((l === 'ta' ? 'சரி! ' : 'Correct! ') + txl(st.quiz.ex, l)) }
+  }))
+  return out.map(t => spoken(t, l))
+}
+async function prepare(l = lang) {
+  const tok = authToken(); if (!tok) { voiceNote(); return }
+  try {
+    const r = await fetch('/api/tts/prepare', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ lang: l, texts: allLines(l) }) })
+    const d = await r.json(); prep[l] = d
+    if (l === lang) { natural = d.total > 0 && d.ready === d.total; voiceNote() }
+  } catch (e) { voiceNote() }
 }
 function prefetch() {
   let s = si, k = ki, n = 0
@@ -184,7 +202,8 @@ function speak(text) {
 function hush() { try { speechSynthesis.cancel() } catch (e) {} try { player.pause() } catch (e) {} }
 function voiceNote() {
   const v = pickVoice()
-  $('#vnote').textContent = !voiceOn ? '' : natural ? (lang === 'ta' ? 'இயல்பான ஆசிரியர் குரல் இயக்கத்தில் உள்ளது.' : 'Natural teacher voice is on.') : !authToken() ? (lang === 'ta' ? 'இயல்பான குரலுக்கு Appdemy-இல் உள்நுழையவும். இப்போது சாதனக் குரல்.' : 'Log in to Appdemy for the natural teacher voice. Using the device voice for now.') : !('speechSynthesis' in window) ? 'This browser has no voice. Captions are shown instead.'
+  const pg = prep[lang]
+  $('#vnote').textContent = !voiceOn ? '' : natural ? (lang === 'ta' ? 'இயல்பான ஆசிரியர் குரல் இயக்கத்தில் உள்ளது.' : 'Natural teacher voice is on.') : (pg && pg.total) ? (lang === 'ta' ? `இயல்பான ஆசிரியர் குரல் பதிவாகிறது: ${pg.ready} / ${pg.total} வரிகள் தயார். அதுவரை சாதனக் குரல்.` : `Natural teacher voice is being recorded: ${pg.ready} of ${pg.total} lines ready. Using the device voice until then.`) : !authToken() ? (lang === 'ta' ? 'இயல்பான குரலுக்கு Appdemy-இல் உள்நுழையவும். இப்போது சாதனக் குரல்.' : 'Log in to Appdemy for the natural teacher voice. Using the device voice for now.') : !('speechSynthesis' in window) ? 'This browser has no voice. Captions are shown instead.'
     : v ? '' : lang === 'ta' ? 'இந்தச் சாதனத்தில் தமிழ்க் குரல் இல்லை; உரை மட்டும் காட்டப்படுகிறது. (iPad: Settings → Accessibility → Spoken Content → Voices → Tamil)' : 'No English voice found on this device. Captions are shown instead.'
 }
 
@@ -462,11 +481,11 @@ function finish() {
   ov.innerHTML = ''
   div('card', `<div class="big">${esc(msg)}</div><div class="mid" style="margin-top:1.6cqw">${lang === 'ta' ? 'அடுத்து: பாடம் 2 · உறவுகள்' : 'Next: Lesson 2 · Relations'}</div><div style="margin-top:2cqw;display:flex;gap:1.2cqw;flex-wrap:wrap"><button id="again" style="font:inherit;font-size:2.4cqw;font-weight:700;border:0;border-radius:99px;padding:1.3cqw 3cqw;background:#ff4b33;color:#fff;cursor:pointer">↻ ${lang === 'ta' ? 'மீண்டும் பார்' : 'Watch again'}</button></div>`, 'left:12%;right:12%;top:20%')
   $('#again').onclick = () => { right = 0; acts = 0; score(); goScene(0) }
-  setCap(msg); speak(msg)
+  setCap(msg); speak(lang === 'ta' ? 'பாடம் நிறைவு! அருமை!' : 'Lesson complete! Well done!')
 }
 function score() { $('#sc-r').textContent = right; $('#sc-t').textContent = acts }
 
-$('#go').onclick = () => { try { player.src = SILENT; player.play().catch(() => {}) } catch (e) {} started = true; $('#start').remove(); loadVoices(); voiceNote(); goScene(0) }
+$('#go').onclick = () => { try { player.src = SILENT; player.play().catch(() => {}) } catch (e) {} started = true; $('#start').remove(); loadVoices(); voiceNote(); prepare(); goScene(0) }
 $('#play').onclick = () => {
   if (!started) return $('#go').click()
   if ($('#play').textContent === '↻') { right = 0; acts = 0; score(); return goScene(0) }
@@ -482,7 +501,7 @@ const setLang = l => { lang = l; $('#l-en').classList.toggle('on', l === 'en'); 
   $('#sub').textContent = l === 'ta' ? '10ஆம் வகுப்பு கணிதம் · அலகு 1 உறவுகளும் சார்புகளும் · பாடம் 1 · சுமார் 6 நிமிடம்' : 'Class 10 Maths · Unit 1 Relations and Functions · Lesson 1 · about 6 minutes'
   $('#sc-l').textContent = l === 'ta' ? 'முதல் முயற்சியில் சரி' : 'answered right first time'; $('#sc-l2').textContent = l === 'ta' ? 'செயல்பாடுகள் முடிந்தன' : 'activities done'
   const sh = $('#st-h'), sp = $('#st-p'), go = $('#go'); if (sh) { sh.textContent = l === 'ta' ? 'வரிசை C, இருக்கை 7' : 'Row C, Seat 7'; sp.textContent = l === 'ta' ? 'ஊடாடும் வீடியோ பாடம். உங்கள் முறை வரும்போது நிற்கும்.' : "An interactive video lesson. It stops when it's your turn."; go.textContent = l === 'ta' ? '▶ பாடத்தைத் தொடங்கு' : '▶ Start the lesson' }
-  voiceNote(); chapters(); if (started) goScene(si) }
+  natural = false; voiceNote(); prepare(l); chapters(); if (started) goScene(si) }
 $('#l-en').onclick = () => setLang('en'); $('#l-ta').onclick = () => setLang('ta')
 $('#v-on').onclick = () => { voiceOn = true; $('#v-on').classList.add('on'); $('#v-off').classList.remove('on'); voiceNote() }
 $('#v-off').onclick = () => { voiceOn = false; hush(); $('#v-off').classList.add('on'); $('#v-on').classList.remove('on'); voiceNote() }
