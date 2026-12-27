@@ -7,6 +7,7 @@ import { useAppStore } from '../../../lib/store'
 import { curriculum, progress, attention } from '../../../lib/supabase'
 import { Play, Pause, Eye, Brain, ChevronRight, ChevronLeft, MessageCircle, HelpCircle, Mic, CheckCircle2 } from 'lucide-react'
 import InteractiveLesson from '../../../components/lesson/InteractiveLesson'
+import { VIDEO_LESSONS } from '../../../data/curriculum'
 
 function LessonPlayer() {
   const router = useRouter()
@@ -145,6 +146,21 @@ function LessonPlayer() {
             <CheckCircle2 className="w-3.5 h-3.5" />{t('takeQuiz')}
           </Link>
         </div>
+        {VIDEO_LESSONS[`${chapterId}:${currentLesson.number}`] && (
+          <a href={VIDEO_LESSONS[`${chapterId}:${currentLesson.number}`].href}
+            className="max-w-2xl mx-auto mb-4 flex items-center gap-4 rounded-2xl p-4 sm:p-5 text-white shadow-lg"
+            style={{ background: 'linear-gradient(135deg,#2346ff,#1a2fb8)' }}>
+            <span className="w-14 h-14 rounded-full bg-[#ff4b33] flex items-center justify-center text-2xl flex-shrink-0" aria-hidden="true">▶</span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-lg font-bold">{lang === 'ta' ? 'ஊடாடும் வீடியோ பாடம்' : 'Watch the interactive video lesson'}</span>
+              <span className="block text-sm text-white/85">
+                {lang === 'ta'
+                  ? `குரல் விளக்கம், அனிமேஷன், உங்கள் முறை செயல்பாடுகள் · ${VIDEO_LESSONS[`${chapterId}:${currentLesson.number}`].minutes} நிமிடம்`
+                  : `Voice-over, animations and your-turn activities · ${VIDEO_LESSONS[`${chapterId}:${currentLesson.number}`].minutes} min`}
+              </span>
+            </span>
+          </a>
+        )}
         <InteractiveLesson
           key={currentLesson.id}
           lesson={currentLesson}
