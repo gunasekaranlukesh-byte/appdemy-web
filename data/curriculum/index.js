@@ -15,3 +15,9 @@ export const FREE_CHAPTERS = 2 // first N chapters of each subject are free
 export function findPack(key) {
   return COURSE_PACKS.find((p) => p.key === key)
 }
+
+// Interactive video lessons (animated, voiced, bilingual) that sit on top of a text lesson.
+// Key: `${chapterId}:${lessonNumber}` as stored in the database. Files live in /public/lessons.
+export const VIDEO_LESSONS = {
+  '1:1': { href: '/lessons/class10-maths-u1-l1.html', minutes: 6 },
+}
