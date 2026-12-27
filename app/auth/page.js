@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { auth, supabase, isSupabaseConfigured } from '../../lib/supabase'
 import { useAppStore } from '../../lib/store'
-import { BookOpen, Phone, Mail, ArrowRight, Loader2 } from 'lucide-react'
+import { Phone, Mail, ArrowRight, Loader2 } from 'lucide-react'
 
 function AuthForm() {
   const router = useRouter()
@@ -188,10 +188,11 @@ function AuthForm() {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-brand-orange flex items-center justify-center mx-auto mb-4">
-            <BookOpen className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-brand-granite">Appdemy</h1>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/appdemy-icon.svg" alt="" className="w-16 h-16 rounded-2xl mx-auto mb-4" />
+          <h1 className="sr-only">Appdemy</h1>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/appdemy-wordmark.svg" alt="" aria-hidden="true" className="h-9 w-auto mx-auto" />
           <p className="text-sm text-brand-clay mt-1">{t('loginSubtitle')}</p>
         </div>
 
