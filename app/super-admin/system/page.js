@@ -41,6 +41,7 @@ export default function SystemHealthPage() {
       const s = performance.now()
       const r = await fetch('/api/health', { cache: 'no-store' })
       api = { ...(await r.json()), ok: r.ok, ms: Math.round(performance.now() - s) }
+      if (api.database && !api.database.ok) api.error = `Database: ${api.database.error}`
     } catch (e) {
       api = { ok: false, error: e.message }
     }
