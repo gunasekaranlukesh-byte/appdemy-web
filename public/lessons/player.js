@@ -78,6 +78,29 @@ function spoken(s, l = lang) {
   return s.replace(/n\(([AB]) × ([AB])\)/g, 'n of $1 cross $2').replace(/n\(([AB])\)/g, 'n of $1').replace(/×/g, ' cross ').replace(/≠/g, ' is not equal to ').replace(/[{}]/g, ' ')
 }
 const player = new Audio(); player.preload = 'auto'
+/* iPad/iPhone only let a page play audio after a tap has "unlocked" it. Web Audio stays unlocked for the
+   whole session once resumed inside a tap, so recorded lines play reliably even when they arrive later. */
+let actx = null, curSrc = null
+function unlockAudio() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)()
+    if (actx.state !== 'running') actx.resume()
+    const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource()
+    src.buffer = b; src.connect(actx.destination); src.start(0)
+  } catch (e) { actx = null }
+  try { player.src = SILENT; player.play().catch(() => {}) } catch (e) {}
+}
+function playBuffer(ab, fin, fallback) {
+  if (!actx) return fallback()
+  actx.decodeAudioData(ab.slice(0), (buf) => {
+    try {
+      if (curSrc) { try { curSrc.onended = null; curSrc.stop() } catch (e) {} }
+      const src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination)
+      src.onended = fin; curSrc = src; src.start(0)
+      later(fin, buf.duration * 1000 + 1500)
+    } catch (e) { fallback() }
+  }, () => fallback())
+}
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
 let natural = false, naturalNext = null
 const prep = { en: null, ta: null, tl: null }
@@ -93,8 +116,8 @@ function fetchVoice(text, l = lang) {
   if (!tok || !natural) return Promise.resolve(null)
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000)
   const p = fetch('/api/tts', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ text: spoken(text, l), lang: ttsLang(l) }) })
-    .then((r) => { clearTimeout(t); if (r.status !== 200) throw new Error(r.status); return r.blob() })
-    .then((b) => URL.createObjectURL(b))
+    .then((r) => { clearTimeout(t); if (r.status !== 200) throw new Error(r.status); return r.arrayBuffer() })
+    .then((ab) => ({ ab, url: URL.createObjectURL(new Blob([ab], { type: 'audio/mpeg' })) }))
     .catch(() => { audioCache.delete(key); return null })
   audioCache.set(key, p); return p
 }
@@ -142,19 +165,22 @@ function speak(text) {
   const plain = String(text), my = token
   return new Promise((res) => {
     if (!voiceOn) { later(res, Math.max(1600, plain.length * 62)); return }
-    fetchVoice(plain).then((url) => {
+    fetchVoice(plain).then((rec) => {
       if (my !== token) return res()
-      if (!url) return speakDevice(plain, res)
+      if (!rec) return speakDevice(plain, res)
       let done = false; const fin = () => { if (!done) { done = true; player.onended = null; res() } }
-      player.onended = fin; player.onerror = () => speakDevice(plain, fin)
-      player.src = url; player.currentTime = 0
-      const pr = player.play(); if (pr && pr.catch) pr.catch(() => speakDevice(plain, fin))
-      later(fin, plain.length * 140 + 8000)
+      const viaAudioTag = () => {
+        player.onended = fin; player.onerror = () => speakDevice(plain, fin)
+        player.src = rec.url; player.currentTime = 0
+        const pr = player.play(); if (pr && pr.catch) pr.catch(() => speakDevice(plain, fin))
+        later(fin, plain.length * 140 + 8000)
+      }
+      playBuffer(rec.ab, fin, viaAudioTag)
     })
     prefetch()
   })
 }
-function hush() { try { speechSynthesis.cancel() } catch (e) {} try { player.pause() } catch (e) {} }
+function hush() { try { speechSynthesis.cancel() } catch (e) {} try { player.pause() } catch (e) {} try { if (curSrc) { curSrc.onended = null; curSrc.stop(); curSrc = null } } catch (e) {} }
 function voiceNote() {
   const pg = prep[lang], u = U()
   $('#vnote').textContent = !voiceOn ? '' : natural ? u.natOn : pg && pg.total ? u.natRec(pg.ready, pg.total) : !authToken() ? u.login : !pickVoice() ? u.noVoice : ''
@@ -258,10 +284,16 @@ function applyLangText() {
   if (!started) setCap(u.press)
   document.title = tx(META.title)
 }
-function setLang(l) {
+async function setLang(l) {
   lang = l; natural = false; naturalNext = null
-  applyLangText(); voiceNote(); prepare(l); chapters()
-  if (started) goScene(si)
+  applyLangText(); voiceNote(); chapters()
+  if (started) { token++; stopTimers(); hush(); unlockAudio() }
+  const p = prepare(l)
+  if (started) {
+    await Promise.race([p, new Promise((r) => setTimeout(r, 4000))])
+    const d = prep[l]; natural = !!(d && d.total > 0 && d.ready === d.total); naturalNext = null; voiceNote()
+    if (lang === l) goScene(si)
+  }
 }
 
 /** Called by each lesson page after it has pushed its scenes into S. */
@@ -269,7 +301,7 @@ function bootLesson(meta) {
   META = meta
   try { const saved = localStorage.getItem('appdemy-lesson-lang'); if (['en', 'ta', 'tl'].includes(saved)) lang = saved } catch (e) {}
   renderShell(); applyLangText(); chapters(); prepare()
-  $('#go').onclick = () => { try { player.src = SILENT; player.play().catch(() => {}) } catch (e) {} started = true; $('#start').remove(); loadVoices(); voiceNote(); prepare(); goScene(0) }
+  $('#go').onclick = () => { unlockAudio(); started = true; $('#start').remove(); loadVoices(); voiceNote(); prepare(); goScene(0) }
   $('#play').onclick = () => {
     if (!started) return $('#go').click()
     if ($('#play').textContent === '↻') { right = 0; acts = 0; score(); return goScene(0) }
@@ -279,7 +311,7 @@ function bootLesson(meta) {
   }
   $('#prev').onclick = () => started && goScene(ki > 1 ? si : si - 1)
   $('#next').onclick = () => started && goScene(si + 1)
-  for (const l of ['en', 'ta', 'tl']) $('#l-' + l).onclick = () => { try { localStorage.setItem('appdemy-lesson-lang', l) } catch (e) {} setLang(l) }
+  for (const l of ['en', 'ta', 'tl']) $('#l-' + l).onclick = () => { if (started) unlockAudio(); try { localStorage.setItem('appdemy-lesson-lang', l) } catch (e) {} setLang(l) }
   $('#v-on').onclick = () => { voiceOn = true; $('#v-on').classList.add('on'); $('#v-off').classList.remove('on'); voiceNote() }
   $('#v-off').onclick = () => { voiceOn = false; hush(); $('#v-off').classList.add('on'); $('#v-on').classList.remove('on'); voiceNote() }
   document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click() })
