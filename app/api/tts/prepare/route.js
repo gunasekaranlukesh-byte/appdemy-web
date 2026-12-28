@@ -38,7 +38,7 @@ export async function POST(request) {
       const todo = list.filter((r) => r.status === 'pending' && (r.attempts || 0) < 5)
       let quota = false
       while (todo.length && !quota && Date.now() - started < 45000) {
-        const batch = todo.splice(0, 4)
+        const batch = todo.splice(0, 2) // ElevenLabs Starter allows 3 recordings at once; leave room for the nightly job
         await Promise.all(batch.map((r) => recordLine(db, cfg, r).catch((e) => { if (e instanceof QuotaError) quota = true })))
       }
       list = await status()
