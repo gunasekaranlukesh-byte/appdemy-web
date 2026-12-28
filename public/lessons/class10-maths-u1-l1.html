@@ -129,6 +129,7 @@ const player = new Audio(); player.preload = 'auto'
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
 let natural = null // true once every line of this lesson is recorded
 let prep = { en: null, ta: null }
+let naturalNext = null // switch voices only at a scene change, never mid-scene
 const audioCache = new Map()
 function authToken() {
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.+-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); return v?.access_token || v?.currentSession?.access_token || null } } } catch (e) {}
@@ -155,12 +156,14 @@ function allLines(l) {
   }))
   return out.map(t => spoken(t, l))
 }
-async function prepare(l = lang) {
+const prepRuns = {}
+function prepare(l = lang) { if (!prepRuns[l]) prepRuns[l] = prepareRun(l).finally(() => { prepRuns[l] = null }); return prepRuns[l] }
+async function prepareRun(l) {
   const tok = authToken(); if (!tok) { voiceNote(); return }
   try {
     const r = await fetch('/api/tts/prepare', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ lang: l, texts: allLines(l) }) })
     const d = await r.json(); prep[l] = d
-    if (l === lang) { natural = d.total > 0 && d.ready === d.total; voiceNote() }
+    if (l === lang) { const ok = d.total > 0 && d.ready === d.total; if (!started || (si === 0 && ki === 0)) natural = ok; else if (ok !== natural) naturalNext = ok; voiceNote() }
   } catch (e) { voiceNote() }
 }
 function prefetch() {
@@ -433,7 +436,7 @@ function chapters() {
   $('#chap').querySelectorAll('button').forEach(b => b.onclick = () => { if (started) goScene(+b.dataset.i) })
 }
 function setCap(text, hint) { cap.innerHTML = `<span class="${lang === 'ta' ? 'ta' : ''}">${esc(text)}</span>` + (hint ? ` <span class="hint">${esc(hint)}</span>` : ''); cap.classList.toggle('ta', lang === 'ta') }
-function goScene(i) { token++; stopTimers(); hush(); si = Math.max(0, Math.min(S.length - 1, i)); ki = 0; clear(); S[si].draw(); playing = true; $('#play').textContent = '⏸'; runStep() }
+function goScene(i) { if (naturalNext !== null) { natural = naturalNext; naturalNext = null; voiceNote() } token++; stopTimers(); hush(); si = Math.max(0, Math.min(S.length - 1, i)); ki = 0; clear(); S[si].draw(); playing = true; $('#play').textContent = '⏸'; runStep() }
 function nextStep() { ki++; runStep() }
 function runStep() {
   const my = ++token; chapters(); turn(false)
@@ -485,6 +488,7 @@ function finish() {
 }
 function score() { $('#sc-r').textContent = right; $('#sc-t').textContent = acts }
 
+prepare()
 $('#go').onclick = () => { try { player.src = SILENT; player.play().catch(() => {}) } catch (e) {} started = true; $('#start').remove(); loadVoices(); voiceNote(); prepare(); goScene(0) }
 $('#play').onclick = () => {
   if (!started) return $('#go').click()

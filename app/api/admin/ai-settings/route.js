@@ -6,7 +6,8 @@ import { DEFAULT_AI_SETTINGS, getAiSettings, getSecret } from '../../../../lib/t
 export const dynamic = 'force-dynamic'
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
-const SECRET_NAMES = ['GEMINI_API_KEY', 'ANTHROPIC_API_KEY']
+const SECRET_NAMES = ['GEMINI_API_KEY', 'ANTHROPIC_API_KEY', 'ELEVENLABS_API_KEY']
+const KEY_LABEL = { GEMINI_API_KEY: 'Gemini', ANTHROPIC_API_KEY: 'Claude', ELEVENLABS_API_KEY: 'ElevenLabs' }
 const PROVIDERS = ['claude', 'gemini', 'both']
 const SCOPES = ['syllabus', 'chapter']
 
@@ -41,6 +42,11 @@ async function testKey(name, value) {
       const b = await r.json().catch(() => ({}))
       return r.ok ? { ok: true } : { ok: false, message: b?.error?.message || `Anthropic returned ${r.status}` }
     }
+    if (name === 'ELEVENLABS_API_KEY') {
+      const r = await fetch('https://api.elevenlabs.io/v1/models', { headers: { 'xi-api-key': value } })
+      const b = await r.json().catch(() => ({}))
+      return r.ok ? { ok: true } : { ok: false, message: b?.detail?.message || `ElevenLabs returned ${r.status}` }
+    }
   } catch (e) {
     return { ok: false, message: e.message }
   }
@@ -74,7 +80,7 @@ export async function POST(request) {
         await db.from('app_secrets').delete().eq('name', name)
       } else if (typeof value === 'string' && value.trim().length >= 20) {
         const check = await testKey(name, value.trim())
-        if (!check.ok) return json({ error: `That ${name === 'GEMINI_API_KEY' ? 'Gemini' : 'Claude'} key didn't work: ${check.message}` }, 400)
+        if (!check.ok) return json({ error: `That ${KEY_LABEL[name]} key didn't work: ${check.message}` }, 400)
         await db.from('app_secrets').upsert({ name, value: value.trim(), updated_at: new Date().toISOString(), updated_by: auth.user.id })
       } else {
         return json({ error: 'That key looks too short' }, 400)
@@ -96,6 +102,8 @@ export async function POST(request) {
       ...(Number.isFinite(+s.liveDailyFree) ? { liveDailyFree: Math.max(0, Math.min(100, +s.liveDailyFree)) } : {}),
       ...(Number.isFinite(+s.liveDailyPaid) ? { liveDailyPaid: Math.max(0, Math.min(500, +s.liveDailyPaid)) } : {}),
       ...(Number.isFinite(+s.liveMinutes) ? { liveMinutes: Math.max(2, Math.min(30, +s.liveMinutes)) } : {}),
+      ...(typeof s.lessonVoiceEn === 'string' && /^[A-Za-z0-9]{0,40}$/.test(s.lessonVoiceEn.trim()) ? { lessonVoiceEn: s.lessonVoiceEn.trim() } : {}),
+      ...(typeof s.lessonVoiceTa === 'string' && /^[A-Za-z0-9]{0,40}$/.test(s.lessonVoiceTa.trim()) ? { lessonVoiceTa: s.lessonVoiceTa.trim() } : {}),
     }
     await db.from('app_settings').upsert({ key: 'ai_teacher', value: next, updated_at: new Date().toISOString(), updated_by: auth.user.id })
   }
