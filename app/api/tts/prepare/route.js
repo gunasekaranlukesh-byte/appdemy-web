@@ -14,7 +14,6 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 export async function POST(request) {
   try {
     const { user } = await getRequestUser(request)
-    if (!user) return json({ error: 'Please log in' }, 401)
     const body = await request.json().catch(() => ({}))
     const lang = normLang(body.lang)
     const texts = [...new Set((Array.isArray(body.texts) ? body.texts : []).map((t) => String(t || '').trim()).filter((t) => t && t.length <= TTS_MAX_CHARS))].slice(0, 400)
@@ -23,8 +22,10 @@ export async function POST(request) {
     const db = getSupabaseAdmin()
     const cfg = await ttsConfig(db)
     const rows = texts.map((text) => ({ path: ttsPath(cfg, lang, text), lang, text }))
-    const up = await db.from('tts_queue').upsert(rows, { onConflict: 'path', ignoreDuplicates: true })
-    if (up.error) console.error('tts prepare enqueue failed', up.error.message)
+    if (user) {
+      const up = await db.from('tts_queue').upsert(rows, { onConflict: 'path', ignoreDuplicates: true })
+      if (up.error) console.error('tts prepare enqueue failed', up.error.message)
+    }
 
     const status = async () => {
       const { data, error } = await db.from('tts_queue').select('path,lang,text,status,attempts').in('path', rows.map((r) => r.path))
@@ -33,7 +34,7 @@ export async function POST(request) {
     }
     let list = await status()
 
-    if (cfg.provider === 'elevenlabs') {
+    if (user && cfg.provider === 'elevenlabs') {
       const started = Date.now()
       const todo = list.filter((r) => r.status === 'pending' && (r.attempts || 0) < 5)
       let quota = false

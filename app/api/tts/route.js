@@ -10,9 +10,6 @@ const json = (body, status) => new Response(JSON.stringify(body), { status, head
 
 export async function POST(request) {
   try {
-    const { user } = await getRequestUser(request)
-    if (!user) return json({ error: 'Please log in' }, 401)
-
     const body = await request.json().catch(() => ({}))
     const lang = normLang(body.lang)
     const text = String(body.text || '').trim()
@@ -26,6 +23,10 @@ export async function POST(request) {
     if (cached.data) {
       return new Response(Buffer.from(await cached.data.arrayBuffer()), { status: 200, headers: { 'Content-Type': cfg.mime, 'Cache-Control': 'private, max-age=31536000, immutable' } })
     }
+    // Already-recorded lines are public lesson audio (no login needed, so an expired session never
+    // drops a lesson back to the device voice). Queueing a new recording spends credits, so that needs a login.
+    const { user } = await getRequestUser(request)
+    if (!user) return json({ error: 'Please log in' }, 401)
     const { error } = await db.from('tts_queue').upsert({ path, lang, text }, { onConflict: 'path', ignoreDuplicates: true })
     if (error) console.error('tts enqueue failed', error.message)
     return json({ queued: true }, 202)
