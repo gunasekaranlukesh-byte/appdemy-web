@@ -9,6 +9,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const SECRET_NAMES = ['GEMINI_API_KEY', 'ANTHROPIC_API_KEY', 'ELEVENLABS_API_KEY']
 const KEY_LABEL = { GEMINI_API_KEY: 'Gemini', ANTHROPIC_API_KEY: 'Claude', ELEVENLABS_API_KEY: 'ElevenLabs' }
 const PROVIDERS = ['claude', 'gemini', 'both']
+const LESSON_MODELS = ['eleven_v4', 'eleven_v3', 'eleven_multilingual_v2', 'eleven_flash_v2_5']
 const SCOPES = ['syllabus', 'chapter']
 
 async function requireAdmin(request) {
@@ -102,6 +103,7 @@ export async function POST(request) {
       ...(Number.isFinite(+s.liveDailyFree) ? { liveDailyFree: Math.max(0, Math.min(100, +s.liveDailyFree)) } : {}),
       ...(Number.isFinite(+s.liveDailyPaid) ? { liveDailyPaid: Math.max(0, Math.min(500, +s.liveDailyPaid)) } : {}),
       ...(Number.isFinite(+s.liveMinutes) ? { liveMinutes: Math.max(2, Math.min(30, +s.liveMinutes)) } : {}),
+      ...(LESSON_MODELS.includes(s.lessonModel) ? { lessonModel: s.lessonModel } : {}),
       ...(typeof s.lessonVoiceEn === 'string' && /^[A-Za-z0-9]{0,40}$/.test(s.lessonVoiceEn.trim()) ? { lessonVoiceEn: s.lessonVoiceEn.trim() } : {}),
       ...(typeof s.lessonVoiceTa === 'string' && /^[A-Za-z0-9]{0,40}$/.test(s.lessonVoiceTa.trim()) ? { lessonVoiceTa: s.lessonVoiceTa.trim() } : {}),
     }

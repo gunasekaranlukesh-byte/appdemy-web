@@ -182,6 +182,15 @@ export default function AiTeacherSettingsPage() {
       <Card title="5. Video lesson voice (ElevenLabs)" className="mb-6">
         <p className="text-xs text-brand-clay mb-3">Optional. Paste a voice ID from ElevenLabs (Voices → pick a voice → copy its ID). Leave empty to use a default voice. Changing a voice re-records lessons the next time they are opened.</p>
         <div className="grid sm:grid-cols-2 gap-4 text-sm">
+          <label className="block sm:col-span-2">
+            <span className="text-xs font-medium text-brand-clay">Voice model</span>
+            <select value={form.lessonModel || 'eleven_v4'} onChange={(e) => setForm({ ...form, lessonModel: e.target.value })} className="mt-1 w-full px-3 py-2 border border-brand-grey rounded-lg">
+              <option value="eleven_v4">Eleven v4: most natural and expressive (recommended)</option>
+              <option value="eleven_v3">Eleven v3: expressive</option>
+              <option value="eleven_multilingual_v2">Multilingual v2: older, steady</option>
+              <option value="eleven_flash_v2_5">Flash v2.5: fastest, about half the credits</option>
+            </select>
+          </label>
           <label className="block">
             <span className="text-xs font-medium text-brand-clay">English voice ID</span>
             <input value={form.lessonVoiceEn || ''} onChange={(e) => setForm({ ...form, lessonVoiceEn: e.target.value.trim() })} placeholder="automatic" className="mt-1 w-full px-3 py-2 border border-brand-grey rounded-lg font-mono" />
