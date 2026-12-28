@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inertia and momentum video lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Noto+Sans+Tamil:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="player.css">
+<style>
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+.roll{animation:roll .45s linear infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.bob{animation:bob .3s ease-in-out infinite}
+.tile{position:absolute;width:29%;top:8%;background:#fff;border-radius:2cqw;padding:1.6cqw;box-shadow:0 1cqw 3cqw rgba(20,30,80,.15);animation:pop .4s;color:#121424}
+.tile b{display:block;font-size:2.3cqw;margin-bottom:.6cqw}
+.tile span{font-size:1.9cqw;line-height:1.35;display:block}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="player.js"></script>
+<script>
+{
+/* Class 10 Science · Unit 1 Laws of Motion · Lesson 1: Mechanics, Inertia and Momentum */
+
+function busScene() {
+  h('rect', { width: 800, height: 450, fill: '#dff1ff' })
+  h('circle', { cx: 690, cy: 70, r: 34, fill: '#ffd35c' })
+  h('rect', { x: 0, y: 330, width: 800, height: 120, fill: '#5d6270' })
+  const dashes = h('g', { class: 'roll' })
+  for (let i = 0; i < 10; i++) h('rect', { x: i * 100, y: 384, width: 56, height: 8, rx: 4, fill: '#f4f4f4' }, dashes)
+  const outer = h('g', { transform: 'translate(200,150)' })
+  const bus = h('g', {}, outer) // inner group animates; outer keeps the position
+  h('rect', { width: 400, height: 170, rx: 22, fill: '#d23c32' }, bus)
+  h('rect', { y: 104, width: 400, height: 20, fill: '#f6d38a' }, bus)
+  for (let i = 0; i < 4; i++) h('rect', { x: 24 + i * 92, y: 22, width: 76, height: 62, rx: 8, fill: '#bfe3ff' }, bus)
+  h('rect', { x: 372, y: 30, width: 20, height: 60, rx: 6, fill: '#bfe3ff' }, bus)
+  h('line', { x1: 30, y1: 30, x2: 370, y2: 30, stroke: '#7a7f92', 'stroke-width': 4 }, bus)
+  const man = h('g', {}, bus)
+  h('circle', { cx: 160, cy: 44, r: 11, fill: '#7a4a2a' }, man)
+  h('line', { x1: 160, y1: 55, x2: 160, y2: 84, stroke: '#2346ff', 'stroke-width': 9, 'stroke-linecap': 'round' }, man)
+  h('line', { x1: 160, y1: 58, x2: 168, y2: 32, stroke: '#7a4a2a', 'stroke-width': 4, 'stroke-linecap': 'round' }, man)
+  h('rect', { x: 152, y: 84, width: 16, height: 10, fill: '#2346ff' }, man)
+  for (const x of [80, 320]) { h('circle', { cx: x, cy: 172, r: 30, fill: '#25262e' }, bus); h('circle', { cx: x, cy: 172, r: 12, fill: '#9aa0b5' }, bus) }
+  label(200, 140, 'Madurai ⇢ Chennai', 15, '#fff', 700, 'middle', bus)
+  return { dashes, bus, man, outer }
+}
+
+// 1. Hook: bus brake
+S.push({
+  name: T('Sudden brake', 'திடீர் பிரேக்', 'Sudden brake'),
+  draw() { this.v = busScene(); this.v.bus.classList.add('bob') },
+  steps: [
+    { say: T('You are standing in a bus. The bus is moving fast on the highway.', 'நீங்கள் ஒரு பேருந்தில் நின்றுகொண்டிருக்கிறீர்கள். பேருந்து நெடுஞ்சாலையில் வேகமாகச் செல்கிறது.', 'நீங்க ஒரு bus-ல நின்னுட்டு இருக்கீங்க. Bus highway-ல fast-ஆ போயிட்டு இருக்கு.') },
+    { say: T('The driver sees a red signal. Tap Brake!', 'ஓட்டுநர் சிவப்பு விளக்கைப் பார்க்கிறார். பிரேக்கைத் தொடுங்கள்!', 'Driver red signal-ஐ பார்க்கிறார். Brake-ஐ tap பண்ணுங்க!'),
+      hint: T('Tap the red Brake button.', 'சிவப்பு பிரேக் பொத்தானைத் தொடுங்கள்.', 'Red Brake button-ஐ tap பண்ணுங்க.'),
+      wait(ctx) {
+        const v = S[0].v
+        button(tx(T('Brake!', 'பிரேக்!', 'Brake!')), (e) => {
+          e.target.disabled = true; v.dashes.classList.remove('roll'); v.bus.classList.remove('bob')
+          v.outer.setAttribute('transform', 'translate(212,150)')
+          rotate(v.man, 24, 300, 'bottom')
+          later(() => label(470, 120, tx(T('Whoa!', 'ஐயோ!', 'Ayyo!')), 30, C.ver, 700), 300)
+          later(ctx.ok, 900)
+        }, 'right:4%;top:6%')
+      } },
+    { say: T('Your body fell forward! Your body was moving with the bus, and it wanted to keep moving, even after the bus stopped.', 'உங்கள் உடல் முன்னோக்கி விழுந்தது! பேருந்துடன் இயங்கிக்கொண்டிருந்த உடல், பேருந்து நின்ற பிறகும் தொடர்ந்து இயங்க முயன்றது.', 'உங்க body forward-ஆ விழுந்துச்சு! Bus கூட move ஆகிட்டு இருந்த body, bus நின்னதுக்கு அப்புறமும் move ஆகிட்டே இருக்க try பண்ணுச்சு.'),
+      act() { const v = S[0].v; drawLine('M375 190 h70', C.ver, 600, 6); h('path', { d: 'M445 180 l16 10 l-16 10z', fill: C.ver }) } },
+    { say: T('This is called inertia. A body resists any change in its state of rest or motion.', 'இதுவே நிலைமம் எனப்படும். ஒரு பொருள் தனது ஓய்வு அல்லது இயக்க நிலையில் ஏற்படும் மாற்றத்தை எதிர்க்கும் பண்பு.', 'இதுக்கு பேரு inertia. ஒரு body, தன்னோட rest அல்லது motion state மாறுவதை resist பண்ணும்.'),
+      act() { div('card', `<div class="big" style="color:#2346ff">${esc(tx(T('Inertia', 'நிலைமம்', 'Inertia')))}</div><div class="mid">${esc(tx(T('A body resists a change in its state of rest or motion.', 'ஓய்வு அல்லது இயக்க நிலை மாறுவதை எதிர்க்கும் பண்பு.', 'Rest அல்லது motion state மாறுவதை resist பண்ற property.')))}</div>`, 'left:4%;top:6%;width:46%;animation:pop .4s') } },
+  ],
+})
+
+// 2. Mechanics
+S.push({
+  name: T('Mechanics', 'இயந்திரவியல்', 'Mechanics'),
+  draw() { h('rect', { width: 800, height: 450, fill: '#f6f8ff' }) },
+  steps: [
+    { say: T('The part of physics that studies forces and motion is called mechanics.', 'விசைகளையும் இயக்கத்தையும் படிக்கும் இயற்பியல் பிரிவு இயந்திரவியல் எனப்படும்.', 'Forces-ஐயும் motion-ஐயும் படிக்கிற physics part-க்கு பேரு mechanics.'),
+      act() { const box = (x, y, w, t, fill) => { const g = h('g', { style: 'animation:pop .4s' }); h('rect', { x: x - w / 2, y: y - 28, width: w, height: 56, rx: 14, fill }, g); label(x, y + 7, t, 20, '#fff', 700, 'middle', g) }; this.box = box; box(400, 70, 260, tx(T('Mechanics', 'இயந்திரவியல்', 'Mechanics')), C.ink) } },
+    { say: T('Mechanics has two parts. Statics studies bodies at rest. Dynamics studies bodies in motion.', 'இயந்திரவியலில் இரண்டு பிரிவுகள். நிலையியல் ஓய்வில் உள்ள பொருள்களைப் படிக்கிறது. இயக்கவியல் இயக்கத்தில் உள்ள பொருள்களைப் படிக்கிறது.', 'Mechanics-ல ரெண்டு parts. Statics, rest-ல இருக்கிற bodies-ஐ படிக்கும். Dynamics, motion-ல இருக்கிற bodies-ஐ படிக்கும்.'),
+      act() { const b = S[1].steps[0].box; drawLine('M400 98 L220 170', C.mut, 500, 3); drawLine('M400 98 L580 170', C.mut, 500, 3); later(() => { b(220, 198, 230, tx(T('Statics · at rest', 'நிலையியல் · ஓய்வு', 'Statics · rest')), C.cob); b(580, 198, 250, tx(T('Dynamics · in motion', 'இயக்கவியல் · இயக்கம்', 'Dynamics · motion')), C.ver) }, 500) } },
+    { say: T('Dynamics again has two parts. Kinematics describes motion without asking what causes it. Kinetics studies motion along with the force that causes it.', 'இயக்கவியலில் மீண்டும் இரண்டு பிரிவுகள். இயக்க விவரியல் இயக்கத்தை அதன் காரணம் இல்லாமல் விவரிக்கிறது. இயக்க விசையியல் இயக்கத்தை அதற்குக் காரணமான விசையுடன் படிக்கிறது.', 'Dynamics-லயும் ரெண்டு parts. Kinematics, motion-க்கு என்ன cause-னு கேக்காம motion-ஐ மட்டும் describe பண்ணும். Kinetics, motion-ஐயும் அதுக்கு காரணமான force-ஐயும் சேர்த்து படிக்கும்.'),
+      act() { const b = S[1].steps[0].box; drawLine('M580 226 L470 300', C.mut, 500, 3); drawLine('M580 226 L690 300', C.mut, 500, 3); later(() => { b(470, 328, 200, tx(T('Kinematics', 'இயக்க விவரியல்', 'Kinematics')), '#7a3df0'); b(690, 328, 200, tx(T('Kinetics', 'இயக்க விசையியல்', 'Kinetics')), '#0f8a5f') }, 500) } },
+    { quiz: { q: T('A bridge stands still while buses cross it. Which part of mechanics studies the bridge?', 'பேருந்துகள் கடக்கும்போதும் ஒரு பாலம் அசையாமல் நிற்கிறது. அந்தப் பாலத்தைப் படிக்கும் இயந்திரவியல் பிரிவு எது?', 'Buses cross பண்ணும்போதும் ஒரு bridge அசையாம நிக்குது. அந்த bridge-ஐ படிக்கிற mechanics part எது?'),
+      o: [T('Statics', 'நிலையியல்', 'Statics'), T('Dynamics', 'இயக்கவியல்', 'Dynamics'), T('Kinematics', 'இயக்க விவரியல்', 'Kinematics')], a: 0,
+      ex: T('The bridge is at rest under forces, so it is statics.', 'பாலம் விசைகளின் கீழ் ஓய்வில் உள்ளது, எனவே நிலையியல்.', 'Bridge forces-க்கு கீழ rest-ல இருக்கு, so அது statics.') } },
+  ],
+})
+
+// 3. Inertia of rest: coin and card
+S.push({
+  name: T('Coin trick', 'நாணய சோதனை', 'Coin trick'),
+  draw() {
+    h('rect', { width: 800, height: 450, fill: '#fffaf0' })
+    h('rect', { x: 0, y: 380, width: 800, height: 70, fill: '#c89b6d' })
+    h('path', { d: 'M330 220 L470 220 L452 380 L348 380 Z', fill: '#d9f0ff', stroke: '#8fb7d6', 'stroke-width': 4 })
+    this.card = h('rect', { x: 300, y: 206, width: 200, height: 14, rx: 3, fill: '#ff7a59' })
+    this.coin = h('ellipse', { cx: 400, cy: 198, rx: 26, ry: 8, fill: '#f2b632', stroke: '#b9871b', 'stroke-width': 3 })
+  },
+  steps: [
+    { say: T('Try this at home. Put a card on a glass, and a coin on the card.', 'வீட்டில் முயற்சி செய்யுங்கள். ஒரு டம்ளர் மீது அட்டையையும், அட்டையின் மீது நாணயத்தையும் வையுங்கள்.', 'இதை வீட்ல try பண்ணுங்க. ஒரு glass மேல card வைங்க, card மேல ஒரு coin வைங்க.') },
+    { say: T('Now flick the card quickly. Tap Flick!', 'இப்போது அட்டையை வேகமாகச் சுண்டுங்கள். சுண்டு என்பதைத் தொடுங்கள்!', 'இப்போ card-ஐ fast-ஆ flick பண்ணுங்க. Flick-ஐ tap பண்ணுங்க!'),
+      hint: T('Tap the Flick button.', 'சுண்டு பொத்தானைத் தொடுங்கள்.', 'Flick button-ஐ tap பண்ணுங்க.'),
+      wait(ctx) {
+        const sc = S[2]
+        button(tx(T('Flick!', 'சுண்டு!', 'Flick!')), (e) => {
+          e.target.disabled = true; move(sc.card, 520, -60, 260, 'ease-out')
+          later(() => move(sc.coin, 0, 160, 520, 'cubic-bezier(.5,0,1,1)'), 180)
+          later(ctx.ok, 900)
+        }, 'right:6%;top:10%')
+      } },
+    { say: T('The card flew away, but the coin did not go with it. The coin stayed at rest and dropped into the glass. This is inertia of rest.', 'அட்டை பறந்துவிட்டது, ஆனால் நாணயம் அதனுடன் செல்லவில்லை. நாணயம் ஓய்விலேயே இருந்து டம்ளருக்குள் விழுந்தது. இதுவே ஓய்வில் நிலைமம்.', 'Card பறந்து போச்சு, ஆனா coin அது கூட போகல. Coin rest-லயே இருந்து glass-க்குள்ள விழுந்துச்சு. இதுதான் inertia of rest.'),
+      act() { div('card', `<div class="big" style="color:#2346ff">${esc(tx(T('Inertia of rest', 'ஓய்வில் நிலைமம்', 'Inertia of rest')))}</div><div class="mid">${esc(tx(T('A body at rest stays at rest.', 'ஓய்வில் உள்ள பொருள் ஓய்விலேயே இருக்க முயலும்.', 'Rest-ல இருக்கிற body rest-லயே இருக்கும்.')))}</div>`, 'left:4%;top:8%;width:42%;animation:pop .4s') } },
+  ],
+})
+
+// 4. Three kinds of inertia
+S.push({
+  name: T('3 kinds', '3 வகைகள்', '3 types'),
+  draw() { h('rect', { width: 800, height: 450, fill: '#eef3ff' }) },
+  steps: [
+    { say: T('There are three kinds of inertia.', 'நிலைமம் மூன்று வகைப்படும்.', 'Inertia மூணு types.') },
+    { say: T('Inertia of rest: when a bus starts suddenly, passengers fall backward.', 'ஓய்வில் நிலைமம்: பேருந்து திடீரென்று புறப்படும்போது பயணிகள் பின்னோக்கி விழுவர்.', 'Inertia of rest: bus திடீர்னு start ஆகும்போது passengers back side விழுவாங்க.'),
+      act() { div('tile', `<b style="color:#2346ff">${esc(tx(T('Inertia of rest', 'ஓய்வில் நிலைமம்', 'Inertia of rest')))}</b><span>${esc(tx(T('Bus starts suddenly → you fall backward.', 'பேருந்து திடீரென்று புறப்படுகிறது → பின்னோக்கி விழுகிறோம்.', 'Bus திடீர் start → back side விழுவோம்.')))}</span>`, 'left:3%') } },
+    { say: T('Inertia of motion: when a bus stops suddenly, passengers fall forward. An athlete runs a few steps before a long jump.', 'இயக்கத்தில் நிலைமம்: பேருந்து திடீரென்று நிற்கும்போது பயணிகள் முன்னோக்கி விழுவர். நீளம் தாண்டுபவர் தாண்டுவதற்கு முன் சிறிது தூரம் ஓடுகிறார்.', 'Inertia of motion: bus திடீர்னு stop ஆனா passengers forward விழுவாங்க. Long jump பண்றவங்க jump-க்கு முன்னாடி கொஞ்ச தூரம் ஓடுவாங்க.'),
+      act() { div('tile', `<b style="color:#ff4b33">${esc(tx(T('Inertia of motion', 'இயக்கத்தில் நிலைமம்', 'Inertia of motion')))}</b><span>${esc(tx(T('Bus stops suddenly → you fall forward. Run-up before a long jump.', 'பேருந்து திடீரென்று நிற்கிறது → முன்னோக்கி விழுகிறோம். நீளம் தாண்டுமுன் ஓட்டம்.', 'Bus திடீர் stop → forward விழுவோம். Long jump-க்கு முன்னாடி run-up.')))}</span>`, 'left:35.5%') } },
+    { say: T('Inertia of direction: when a bus takes a sharp turn, passengers are pushed sideways.', 'திசையில் நிலைமம்: பேருந்து கூர்மையாகத் திரும்பும்போது பயணிகள் பக்கவாட்டில் தள்ளப்படுவர்.', 'Inertia of direction: bus sharp turn எடுக்கும்போது passengers side-ல தள்ளப்படுவாங்க.'),
+      act() { div('tile', `<b style="color:#0f8a5f">${esc(tx(T('Inertia of direction', 'திசையில் நிலைமம்', 'Inertia of direction')))}</b><span>${esc(tx(T('Bus turns sharply → you are pushed sideways.', 'பேருந்து கூர்மையாகத் திரும்புகிறது → பக்கவாட்டில் தள்ளப்படுகிறோம்.', 'Bus sharp turn → side-ல தள்ளப்படுவோம்.')))}</span>`, 'left:68%') } },
+    { quiz: { q: T('You shake a mango tree and the mangoes fall. Which kind of inertia is this?', 'மாமரத்தை உலுக்கும்போது மாம்பழங்கள் விழுகின்றன. இது எந்த வகை நிலைமம்?', 'மாமரத்தை shake பண்ணா mangoes விழுது. இது எந்த type inertia?'),
+      o: [T('Inertia of rest', 'ஓய்வில் நிலைமம்', 'Inertia of rest'), T('Inertia of motion', 'இயக்கத்தில் நிலைமம்', 'Inertia of motion'), T('Inertia of direction', 'திசையில் நிலைமம்', 'Inertia of direction')], a: 0,
+      ex: T('The branches move, but the mangoes try to stay at rest, so they break off and fall.', 'கிளைகள் அசைகின்றன, ஆனால் மாம்பழங்கள் ஓய்விலேயே இருக்க முயல்வதால் பிரிந்து விழுகின்றன.', 'Branches move ஆகுது, ஆனா mangoes rest-லயே இருக்க try பண்றதால பிஞ்சு விழுது.') } },
+  ],
+})
+
+// 5. Mass and inertia
+S.push({
+  name: T('Mass', 'நிறை', 'Mass'),
+  draw() {
+    h('rect', { width: 800, height: 450, fill: '#f3fbf4' }); h('rect', { y: 350, width: 800, height: 100, fill: '#b9c4b0' })
+    const cyc = h('g', { class: 'tap' }); this.cyc = cyc
+    h('rect', { x: 70, y: 180, width: 230, height: 190, fill: 'transparent' }, cyc)
+    for (const x of [120, 250]) h('circle', { cx: x, cy: 310, r: 40, fill: 'none', stroke: C.ink, 'stroke-width': 7 }, cyc)
+    h('path', { d: 'M120 310 L175 240 L250 310 M175 240 L230 240 L250 310 M175 240 L165 222 M230 240 L238 214', fill: 'none', stroke: C.cob, 'stroke-width': 7, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, cyc)
+    label(185, 400, tx(T('Bicycle · about 15 kg', 'மிதிவண்டி · சுமார் 15 kg', 'Cycle · சுமார் 15 kg')), 18, C.ink, 700, 'middle', cyc)
+    const lor = h('g', { class: 'tap' }); this.lor = lor
+    h('rect', { x: 400, y: 160, width: 260, height: 150, rx: 10, fill: '#f2b632' }, lor)
+    h('rect', { x: 660, y: 210, width: 90, height: 100, rx: 12, fill: '#2346ff' }, lor)
+    h('rect', { x: 680, y: 224, width: 50, height: 36, rx: 6, fill: '#bfe3ff' }, lor)
+    for (const x of [460, 610, 705]) { h('circle', { cx: x, cy: 318, r: 32, fill: '#25262e' }, lor); h('circle', { cx: x, cy: 318, r: 12, fill: '#9aa0b5' }, lor) }
+    label(575, 400, tx(T('Lorry · about 10,000 kg', 'சரக்குந்து · சுமார் 10,000 kg', 'Lorry · சுமார் 10,000 kg')), 18, C.ink, 700, 'middle', lor)
+  },
+  steps: [
+    { say: T('Which one is harder to push from rest: the bicycle or the lorry? Tap it.', 'ஓய்விலிருந்து தள்ளுவதற்குக் கடினமானது எது: மிதிவண்டியா, சரக்குந்தா? அதைத் தொடுங்கள்.', 'Rest-ல இருந்து push பண்ண கஷ்டமானது எது: cycle-ஆ, lorry-ஆ? Tap பண்ணுங்க.'),
+      hint: T('Think about which one is heavier.', 'எது அதிக கனமானது என்று யோசியுங்கள்.', 'எது heavy-னு யோசிங்க.'),
+      wait(ctx) { const sc = S[4]; sc.lor.onclick = () => { sc.lor.querySelector('rect').setAttribute('stroke', C.ok); sc.lor.querySelector('rect').setAttribute('stroke-width', 8); ctx.ok() }; sc.cyc.onclick = () => ctx.miss() } },
+    { say: T('The lorry! It has much more mass, so it has much more inertia. Mass is the measure of inertia.', 'சரக்குந்து! அதன் நிறை மிக அதிகம், எனவே நிலைமமும் அதிகம். நிறையே நிலைமத்தின் அளவு.', 'Lorry தான்! அதோட mass ரொம்ப அதிகம், so inertia-வும் அதிகம். Mass தான் inertia-வோட measure.'),
+      act() { div('card', `<div class="big" style="font-size:3.4cqw">${esc(tx(T('More mass → more inertia', 'அதிக நிறை → அதிக நிலைமம்', 'More mass → more inertia')))}</div>`, 'left:26%;right:26%;top:6%;text-align:center;background:#121424;color:#fff;animation:pop .4s') } },
+  ],
+})
+
+// 6. Linear momentum
+const OBJS = [
+  { k: 'ball', name: T('Cricket ball', 'கிரிக்கெட் பந்து', 'Cricket ball'), m: 0.16, v: 40, color: '#d23c32' },
+  { k: 'cycle', name: T('Boy on a cycle', 'மிதிவண்டியில் சிறுவன்', 'Cycle-ல பையன்'), m: 60, v: 5, color: '#2346ff' },
+  { k: 'lorry', name: T('Lorry', 'சரக்குந்து', 'Lorry'), m: 10000, v: 2, color: '#f2b632' },
+]
+S.push({
+  name: T('Momentum', 'உந்தம்', 'Momentum'),
+  draw() { h('rect', { width: 800, height: 450, fill: '#fbf7ff' }); h('line', { x1: 80, y1: 380, x2: 740, y2: 380, stroke: C.ink, 'stroke-width': 3 }); this.bars = {} },
+  steps: [
+    { say: T('How hard is it to stop a moving body? That depends on its momentum. Momentum p equals mass m times velocity v.', 'இயங்கும் பொருளை நிறுத்துவது எவ்வளவு கடினம்? அது அதன் உந்தத்தைப் பொறுத்தது. உந்தம் p = நிறை m × திசைவேகம் v.', 'Move ஆகிட்டு இருக்கிற ஒரு body-ஐ stop பண்றது எவ்ளோ கஷ்டம்? அது அதோட momentum-ஐ பொறுத்தது. Momentum p = mass m × velocity v.'),
+      act() { div('card', `<div class="mid" style="font-weight:700;color:#7a3df0">${esc(tx(T('Linear momentum', 'நேர்கோட்டு உந்தம்', 'Linear momentum')))}</div><div class="big">p = m × v</div>`, 'left:34%;right:34%;top:4%;text-align:center;animation:pop .4s') } },
+    { say: T('Tap each one to find its momentum.', 'ஒவ்வொன்றையும் தொட்டு அதன் உந்தத்தைக் கண்டுபிடியுங்கள்.', 'ஒவ்வொண்ணையும் tap பண்ணி அதோட momentum-ஐ கண்டுபிடிங்க.'),
+      hint: T('Tap all three buttons.', 'மூன்று பொத்தான்களையும் தொடுங்கள்.', 'மூணு buttons-ஐயும் tap பண்ணுங்க.'),
+      wait(ctx) {
+        const done = new Set()
+        OBJS.forEach((o, i) => {
+          const x = 170 + i * 230
+          button(tx(o.name), (e) => {
+            if (done.has(o.k)) return; done.add(o.k); e.target.disabled = true
+            const p = o.m * o.v, hgt = 30 + Math.log10(p + 1) * 55
+            const bar = h('rect', { x: x - 45, y: 380, width: 90, height: 0, fill: o.color, rx: 6 }); bar.style.transition = 'all .8s ease-out'
+            requestAnimationFrame(() => requestAnimationFrame(() => { bar.setAttribute('y', 380 - hgt); bar.setAttribute('height', hgt) }))
+            later(() => { label(x, 370 - hgt, `${p.toLocaleString('en-IN')} kg m/s`, 18, C.ink, 700); label(x, 406, `${o.m} kg × ${o.v} m/s`, 15, C.mut, 500) }, 700)
+            if (done.size === 3) later(ctx.ok, 1200)
+          }, `left:${(x - 80) / 8}%;top:28%;width:20%`)
+        })
+      } },
+    { say: T('The slow lorry has far more momentum than the fast cricket ball, because its mass is huge. The SI unit of momentum is kilogram metre per second, and momentum has a direction.', 'மெதுவாகச் செல்லும் சரக்குந்தின் உந்தம், வேகமான கிரிக்கெட் பந்தைவிட மிக அதிகம், ஏனெனில் அதன் நிறை மிகப் பெரியது. உந்தத்தின் SI அலகு கிலோகிராம் மீட்டர் பெர் செகண்ட். உந்தத்திற்குத் திசையும் உண்டு.', 'Slow-ஆ போற lorry-ஓட momentum, fast-ஆ போற cricket ball-ஐ விட ரொம்ப அதிகம், ஏன்னா அதோட mass ரொம்ப பெருசு. Momentum-ஓட SI unit kg m/s, அதுக்கு direction-உம் உண்டு.'),
+      act() { ov.querySelectorAll('.actbtn').forEach((b) => b.remove()); div('tag', 'SI: kg m s⁻¹ · vector', 'left:40%;top:30%') } },
+    { quiz: { q: T('A 2 kg ball moves at 3 m/s. What is its momentum?', '2 kg பந்து 3 m/s வேகத்தில் செல்கிறது. அதன் உந்தம் என்ன?', '2 kg ball 3 m/s-ல போகுது. அதோட momentum என்ன?'), o: ['6 kg m/s', '5 kg m/s', '1.5 kg m/s'], a: 0, ex: T('p = m × v = 2 × 3 = 6 kg m/s.', 'p = m × v = 2 × 3 = 6 kg m/s.', 'p = m × v = 2 × 3 = 6 kg m/s.') } },
+  ],
+})
+
+// 7. Newton's first law + seat belt
+S.push({
+  name: T("Newton's 1st law", 'நியூட்டனின் முதல் விதி', "Newton's 1st law"),
+  draw() {
+    h('rect', { width: 800, height: 450, fill: '#eefaff' })
+    h('rect', { x: 40, y: 300, width: 720, height: 22, rx: 11, fill: '#bfe3ff' }); label(60, 350, tx(T('Smooth ice', 'வழுவழுப்பான பனி', 'Smooth ice')), 16, C.mut, 700, 'start')
+    h('rect', { x: 40, y: 390, width: 720, height: 22, rx: 11, fill: '#b98d62' }); label(60, 440, tx(T('Rough road', 'சொரசொரப்பான சாலை', 'Rough road')), 16, C.mut, 700, 'start')
+    this.p1 = h('circle', { cx: 70, cy: 290, r: 12, fill: C.cob }); this.p2 = h('circle', { cx: 70, cy: 380, r: 12, fill: C.ver })
+  },
+  steps: [
+    { say: T("Newton's first law: every body continues in its state of rest, or of uniform motion in a straight line, unless an unbalanced external force acts on it.", 'நியூட்டனின் முதல் இயக்க விதி: சமநிலையற்ற வெளிவிசை செயல்படாத வரை, ஒவ்வொரு பொருளும் தனது ஓய்வு நிலையிலோ, நேர்கோட்டில் சீரான இயக்க நிலையிலோ தொடர்ந்து இருக்கும்.', "Newton's first law: ஒரு unbalanced external force act பண்ணாத வரைக்கும், ஒவ்வொரு body-உம் rest-லயோ, straight line-ல uniform motion-லயோ continue ஆகும்."),
+      act() { div('card', `<div class="mid" style="font-weight:700;color:#2346ff">${esc(tx(T("Newton's first law", 'நியூட்டனின் முதல் இயக்க விதி', "Newton's first law")))}</div><div class="mid">${esc(tx(T('No unbalanced force → no change in rest or motion.', 'சமநிலையற்ற விசை இல்லை → ஓய்விலோ இயக்கத்திலோ மாற்றம் இல்லை.', 'Unbalanced force இல்ல → rest-லயும் motion-லயும் change இல்ல.')))}</div>`, 'left:5%;right:5%;top:4%;animation:pop .4s') } },
+    { say: T('On smooth ice, a puck keeps sliding. On a rough road, friction is the force that stops it.', 'வழுவழுப்பான பனியில் ஒரு வட்டு தொடர்ந்து சறுக்குகிறது. சொரசொரப்பான சாலையில், உராய்வு என்ற விசை அதை நிறுத்துகிறது.', 'Smooth ice-ல ஒரு puck slide ஆகிட்டே இருக்கும். Rough road-ல friction-ங்கற force அதை stop பண்ணும்.'),
+      act() { const sc = S[6]; move(sc.p1, 650, 0, 2600, 'linear'); move(sc.p2, 160, 0, 900, 'ease-out') } },
+    { say: T('That is why we wear seat belts. When a car stops suddenly, the seat belt stops us from falling forward. Inertia of motion!', 'அதனால்தான் இருக்கை வார் அணிகிறோம். கார் திடீரென்று நிற்கும்போது, இருக்கை வார் நாம் முன்னோக்கி விழாமல் தடுக்கிறது. இயக்கத்தில் நிலைமம்!', 'அதனால தான் seat belt போடறோம். Car திடீர்னு stop ஆனா, seat belt நம்மள forward விழாம தடுக்கும். Inertia of motion!'),
+      act() { div('card', `<div class="big" style="font-size:3.2cqw">${esc(tx(T('Seat belt = safety from inertia', 'இருக்கை வார் = நிலைமத்திலிருந்து பாதுகாப்பு', 'Seat belt = inertia-ல இருந்து safety')))}</div>`, 'left:20%;right:20%;top:40%;text-align:center;background:#121424;color:#fff;animation:pop .4s') } },
+  ],
+})
+
+// 8. Quiz
+S.push({
+  name: T('Quick quiz', 'வினாடி வினா', 'Quick quiz'),
+  draw() { h('rect', { width: 800, height: 450, fill: '#eaf0ff' }) },
+  steps: [
+    { say: T('Quick quiz! Three questions.', 'சிறு வினாடி வினா! மூன்று கேள்விகள்.', 'Quick quiz! மூணு questions.') },
+    { quiz: { q: T('When a bus starts suddenly, passengers fall backward. Why?', 'பேருந்து திடீரென்று புறப்படும்போது பயணிகள் பின்னோக்கி விழுவது ஏன்?', 'Bus திடீர்னு start ஆனா passengers back side விழுவது ஏன்?'),
+      o: [T('Inertia of rest', 'ஓய்வில் நிலைமம்', 'Inertia of rest'), T('Inertia of motion', 'இயக்கத்தில் நிலைமம்', 'Inertia of motion'), T('Inertia of direction', 'திசையில் நிலைமம்', 'Inertia of direction')], a: 0,
+      ex: T('The body was at rest and tries to stay at rest while the bus moves ahead.', 'உடல் ஓய்வில் இருந்தது; பேருந்து முன்னே செல்லும்போதும் ஓய்விலேயே இருக்க முயல்கிறது.', 'Body rest-ல இருந்துச்சு; bus முன்னாடி போனாலும் rest-லயே இருக்க try பண்ணுது.') } },
+    { quiz: { q: T('Which has more inertia?', 'எதற்கு அதிக நிலைமம்?', 'எதுக்கு inertia அதிகம்?'), o: [T('A 1 kg stone', '1 kg கல்', '1 kg கல்'), T('A 10 kg stone', '10 kg கல்', '10 kg கல்'), T('Both the same', 'இரண்டும் சமம்', 'ரெண்டும் same')], a: 1,
+      ex: T('More mass means more inertia.', 'அதிக நிறை என்றால் அதிக நிலைமம்.', 'Mass அதிகம்னா inertia-வும் அதிகம்.') } },
+    { quiz: { q: T('What is the SI unit of momentum?', 'உந்தத்தின் SI அலகு என்ன?', 'Momentum-ஓட SI unit என்ன?'), o: ['kg m s⁻¹', 'N', 'kg m s⁻²'], a: 0,
+      ex: T('p = m × v, so kilogram × metre per second.', 'p = m × v, எனவே கிலோகிராம் × மீட்டர் பெர் செகண்ட்.', 'p = m × v, so kilogram × metre per second.') } },
+  ],
+})
+
+// 9. Summary
+S.push({
+  name: T('Remember', 'நினைவில் கொள்', 'Remember'),
+  draw() { h('rect', { width: 800, height: 450, fill: '#2346ff' }) },
+  steps: [
+    { say: T('Remember: inertia is the resistance to a change in rest or motion, and mass is its measure. There is inertia of rest, of motion and of direction. Momentum p equals m times v, measured in kilogram metre per second.', 'நினைவில் கொள்க: நிலைமம் என்பது ஓய்வு அல்லது இயக்க நிலை மாற்றத்தை எதிர்க்கும் பண்பு; நிறையே அதன் அளவு. ஓய்வில், இயக்கத்தில், திசையில் என மூன்று வகை நிலைமம் உண்டு. உந்தம் p = m × v, அலகு கிலோகிராம் மீட்டர் பெர் செகண்ட்.', 'Remember பண்ணிக்கோங்க: inertia-ங்கறது rest அல்லது motion change-ஐ resist பண்றது; mass தான் அதோட measure. Inertia of rest, motion, direction னு மூணு types. Momentum p = m × v, unit kg m/s.'),
+      act() {
+        const L = [tx(T('Inertia: resists change · mass is its measure', 'நிலைமம்: மாற்றத்தை எதிர்க்கும் · நிறையே அளவு', 'Inertia: change-ஐ resist பண்ணும் · mass தான் measure')), tx(T('3 kinds: rest · motion · direction', '3 வகை: ஓய்வு · இயக்கம் · திசை', '3 types: rest · motion · direction')), 'p = m × v  ·  kg m s⁻¹']
+        div('card', `<div class="big" style="margin-bottom:1.4cqw">${esc(tx(T('Remember', 'நினைவில் கொள்க', 'Remember')))}</div>` + L.map((x, i) => `<div class="mid" style="margin:.8cqw 0;animation:pop .4s ${i * 0.4}s both">✓ ${esc(x)}</div>`).join(''), 'left:12%;right:12%;top:12%')
+      } },
+    { end: true },
+  ],
+})
+
+bootLesson({
+  title: T('Inertia and momentum', 'நிலைமமும் உந்தமும்', 'Inertia & momentum'),
+  sub: T('Class 10 Science · Unit 1 Laws of Motion · Lesson 1 · about 7 minutes', '10ஆம் வகுப்பு அறிவியல் · அலகு 1 இயக்க விதிகள் · பாடம் 1 · சுமார் 7 நிமிடம்', 'Class 10 Science · Unit 1 Laws of Motion · Lesson 1 · சுமார் 7 minutes'),
+  startTitle: T('Why do we fall forward?', 'நாம் ஏன் முன்னோக்கி விழுகிறோம்?', 'நாம ஏன் forward-ஆ விழறோம்?'),
+  next: T('Next: Lesson 2 · Force and moment of force', 'அடுத்து: பாடம் 2 · விசையும் திருப்புத்திறனும்', 'Next: Lesson 2 · Force & moment of force'),
+})
+}
+</script>
+</body>
+</html>
