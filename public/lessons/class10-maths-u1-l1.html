@@ -1,244 +1,76 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ordered pairs video lesson</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Noto+Sans+Tamil:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#eef1fb,#0b0e1c);--ink:light-dark(#121424,#eef0fa);--mut:light-dark(#4d5370,#a6abc6);--card:light-dark(#fff,#151935);--line:light-dark(#dde2f2,#262b48);--cob:#2346ff;--ver:#ff4b33;--ok:#14a35a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,"Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
-.ta{font-family:"Noto Sans Tamil",Lexend,sans-serif}
-.wrap{max-width:1040px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,12px,env(safe-area-inset-left,0px));padding-right:max(4vw,12px,env(safe-area-inset-right,0px))}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-header .t{flex:1;min-width:200px}
-header h1{font-size:clamp(20px,3vw,28px);line-height:1.15;margin:0}
-header p{margin:2px 0 0;color:var(--mut);font-size:14px}
-.tog{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
-.tog button{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:8px 12px;border-radius:9px;min-height:40px;cursor:pointer}
-.tog button.on{background:var(--cob);color:#fff}
-.player{background:#0b0e1c;border-radius:20px;overflow:hidden;box-shadow:0 14px 40px rgba(20,30,80,.25)}
-#stage{position:relative;aspect-ratio:16/9;background:#fffdf8;container-type:inline-size;overflow:hidden}
-#svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#ov{position:absolute;inset:0;pointer-events:none}
-#ov>*{pointer-events:auto}
-.card{position:absolute;background:#fff;border-radius:2cqw;box-shadow:0 1cqw 3cqw rgba(20,30,80,.18);padding:2.2cqw 2.6cqw;color:#121424}
-.chip{display:inline-block;background:#eaf0ff;color:#1a2a8a;border-radius:99px;padding:.5cqw 1.4cqw;margin:.4cqw;font-size:1.9cqw;font-weight:500;animation:pop .35s ease-out}
-.big{font-size:4.2cqw;font-weight:700;line-height:1.15}
-.mid{font-size:2.5cqw;line-height:1.35}
-.quiz{left:12%;right:12%;top:12%;}
-.quiz .q{font-size:3cqw;font-weight:700;margin-bottom:1.6cqw}
-.quiz .o{display:grid;gap:1.1cqw}
-.quiz button{font:inherit;font-size:2.5cqw;text-align:left;padding:1.4cqw 2cqw;border-radius:1.4cqw;border:.3cqw solid #dde2f2;background:#fff;color:#121424;cursor:pointer}
-.quiz button.right{border-color:var(--ok);background:#e6f7ee}
-.quiz button.wrong{border-color:var(--ver);background:#fff0ec}
-.quiz .ex{margin-top:1.4cqw;font-size:2.3cqw;background:#f3f5fc;border-radius:1.2cqw;padding:1.2cqw 1.6cqw}
-#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#2346ff,#1a2fb8);color:#fff;text-align:center;z-index:5}
-#start .in{padding:4cqw}
-#start h2{font-size:5cqw;line-height:1.1;margin:0 0 1cqw}
-#start p{font-size:2.3cqw;opacity:.9;margin:0 0 3cqw}
-#start button{font:inherit;font-weight:700;font-size:2.8cqw;background:#ff4b33;color:#fff;border:0;border-radius:99px;padding:1.6cqw 4.5cqw;cursor:pointer;box-shadow:0 1cqw 3cqw rgba(0,0,0,.25)}
-#turn{position:absolute;top:2cqw;left:50%;transform:translateX(-50%);background:var(--ver);color:#fff;font-weight:700;font-size:2cqw;padding:.8cqw 2.2cqw;border-radius:99px;z-index:4;animation:pulse 1.2s infinite}
-#cap{background:#0b0e1c;color:#fff;padding:14px 18px;min-height:76px;font-size:clamp(15px,2vw,19px);line-height:1.45;display:flex;align-items:center;gap:10px}
-#cap .hint{color:#ffb4a8}
-.bar{background:#121530;display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
-.bar>button{width:46px;height:46px;border-radius:12px;border:0;background:#232850;color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
-.bar>button.main{background:#ff4b33;width:56px}
-.chap{flex:1;display:flex;gap:4px;min-width:220px}
-.chap button{flex:1;height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:5px}
-.chap i{display:block;height:6px;border-radius:3px;background:#2c3160;overflow:hidden}
-.chap i b{display:block;height:100%;width:0;background:#ff4b33;transition:width .4s}
-.chap span{font-size:11px;color:#9aa0c8;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chap button.on span{color:#fff}
-.note{margin-top:14px;color:var(--mut);font-size:14px}
-.score{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
-.score div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px}
-.score b{display:block;font-size:22px}
-button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
-.tap{cursor:pointer}
-.shake{animation:shake .35s}
-@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-@keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@keyframes glow{50%{opacity:.35}}
-.glow{animation:glow 1s infinite}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-<style>.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--cob);font-weight:500;text-decoration:none;margin-bottom:4px}</style></head><body>
-
-<div class="wrap"><a class="back" href="javascript:history.back()">← Back to Appdemy</a>
-<header>
- <div class="t"><h1 id="ttl">Ordered pairs and Cartesian product</h1><p id="sub">Class 10 Maths · Unit 1 Relations and Functions · Lesson 1 · about 6 minutes</p></div>
- <div class="tog" role="group" aria-label="Language"><button id="l-en" class="on">English</button><button id="l-ta" class="ta">தமிழ்</button></div>
- <div class="tog" role="group" aria-label="Voice"><button id="v-on" class="on">Voice on</button><button id="v-off">Voice off</button></div>
-</header>
-
-<div class="player">
- <div id="stage">
-  <svg id="svg" viewBox="0 0 800 450" aria-label="Lesson animation"></svg>
-  <div id="ov"></div>
-  <div id="start"><div class="in"><h2 id="st-h">Row C, Seat 7</h2><p id="st-p">An interactive video lesson. It stops when it's your turn.</p><button id="go">▶ Start the lesson</button></div></div>
- </div>
- <div id="cap" aria-live="polite">Press Start. Turn your sound on.</div>
- <div class="bar">
-  <button id="prev" aria-label="Previous scene">⏮</button>
-  <button id="play" class="main" aria-label="Play or pause">▶</button>
-  <button id="next" aria-label="Next scene">⏭</button>
-  <div class="chap" id="chap"></div>
- </div>
-</div>
-<div class="score"><div><b id="sc-r">0</b><span id="sc-l">answered right first time</span></div><div><b id="sc-t">0</b><span id="sc-l2">activities done</span></div></div>
-<p class="note" id="vnote"></p>
-</div>
-
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="player.js"></script>
 <script>
 {
-const $ = s => document.querySelector(s)
-const NS = 'http://www.w3.org/2000/svg'
-const svg = $('#svg'), ov = $('#ov'), cap = $('#cap')
-let lang = 'en', voiceOn = true, si = 0, ki = 0, playing = false, token = 0, started = false, timers = []
-let right = 0, acts = 0
-const T = (en, ta) => ({ en, ta })
-const tx = o => (o && typeof o === 'object' && 'en' in o) ? (o[lang] || o.en) : o
+/* Class 10 Maths · Unit 1 Relations and Functions · Lesson 1: Ordered pairs and Cartesian product */
 
-function h(tag, a = {}, parent = svg) {
-  const e = document.createElementNS(NS, tag)
-  for (const k in a) k === 'text' ? (e.textContent = a[k]) : e.setAttribute(k, a[k])
-  parent.appendChild(e); return e
-}
-function clear() { svg.innerHTML = ''; ov.innerHTML = ''; $('#turn')?.remove() }
-function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id) }
-function stopTimers() { timers.forEach(clearTimeout); timers = [] }
-function div(cls, html, style = '') { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; d.style.cssText = style; ov.appendChild(d); return d }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+// 1. Cinema hook
+S.push({
+  name: T('Your seat', 'உங்கள் இருக்கை', 'உங்க seat'),
+  draw() {
+    h('rect', { width: 800, height: 450, fill: '#1b1f3f' })
+    h('path', { d: 'M150 58 Q400 22 650 58', stroke: '#cfd8ff', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round' })
+    label(400, 84, 'SCREEN', 15, '#9aa3d8', 500)
+    const rows = 'ABCDE'
+    this.seats = {}
+    for (let r = 0; r < 5; r++) {
+      label(178, 142 + r * 58, rows[r], 20, '#cfd8ff', 700)
+      for (let c = 1; c <= 8; c++) this.seats[rows[r] + c] = h('rect', { x: 200 + (c - 1) * 58, y: 118 + r * 58, width: 46, height: 38, rx: 9, fill: '#3a4180' })
+    }
+    for (let c = 1; c <= 8; c++) label(223 + (c - 1) * 58, 418, String(c), 16, '#9aa3d8')
+  },
+  steps: [
+    { say: T('Imagine you are at a cinema in Madurai. Your ticket says: Row C, Seat 7.', 'நீங்கள் மதுரையில் ஒரு திரையரங்கில் இருக்கிறீர்கள். உங்கள் டிக்கெட்டில்: வரிசை C, இருக்கை 7.', 'நீங்க மதுரையில ஒரு theatre-ல இருக்கீங்கன்னு வெச்சுக்கோங்க. உங்க ticket-ல Row C, Seat 7 னு போட்டிருக்கு.'),
+      act() { div('card', `<div class="mid" style="color:#ff4b33;font-weight:700">TICKET</div><div class="big">Row C · Seat 7</div>`, 'right:3%;top:5%;transform:rotate(3deg);animation:pop .4s') } },
+    { say: T('Can you find your seat? Tap it!', 'உங்கள் இருக்கையைக் கண்டுபிடிக்க முடியுமா? அதைத் தொடுங்கள்!', 'உங்க seat-ஐ கண்டுபிடிக்க முடியுமா? Tap பண்ணுங்க!'),
+      hint: T('Row first, then the seat number.', 'முதலில் வரிசை, பிறகு இருக்கை எண்.', 'First row, அப்புறம் seat number.'),
+      wait(ctx) {
+        Object.entries(S[0].seats).forEach(([k, el]) => { el.classList.add('tap'); el.onclick = () => {
+          if (k === 'C7') { el.setAttribute('fill', C.ok); ctx.ok() }
+          else { el.setAttribute('fill', C.ver); later(() => el.setAttribute('fill', '#3a4180'), 500); ctx.miss() } } })
+      } },
+    { say: T('Well done! You used two pieces of information in a fixed order: first the row, then the seat.', 'அருமை! இரண்டு தகவல்களை ஒரு குறிப்பிட்ட வரிசையில் பயன்படுத்தினீர்கள்: முதலில் வரிசை, பிறகு இருக்கை.', 'Super! ரெண்டு information-ஐ ஒரு fixed order-ல use பண்ணீங்க: first row, அப்புறம் seat.'),
+      act() { const s = S[0].seats.C7; drawLine('M60 176 H555', '#ffb000', 900, 3); label(80, 166, '1st: row C', 15, '#ffb000', 700, 'start'); drawLine(`M${+s.getAttribute('x') + 23} 410 V200`, '#7ee0a6', 900, 3); label(+s.getAttribute('x') + 30, 440, '2nd: seat 7', 15, '#7ee0a6', 700, 'start') } },
+    { say: T('What if we swap them: Row 7, Seat C? There is no such seat! Order matters.', 'இவற்றை மாற்றினால்? வரிசை 7, இருக்கை C? அப்படி ஒரு இருக்கையே இல்லை! வரிசை முக்கியம்.', 'இதை swap பண்ணா? Row 7, Seat C? அப்படி ஒரு seat-ஏ இல்ல! So, order முக்கியம்.'),
+      act() { div('card', `<div class="big">(C, 7) ✓</div><div class="big" style="color:#ff4b33;text-decoration:line-through">(7, C)</div>`, 'left:3%;top:40%;animation:pop .4s') } },
+    { say: T('Two values written in a fixed order are called an ordered pair.', 'ஒரு குறிப்பிட்ட வரிசையில் எழுதப்படும் இரண்டு மதிப்புகளை வரிசைச் சோடி என்கிறோம்.', 'ரெண்டு values-ஐ ஒரு fixed order-ல எழுதினா, அதுக்கு பேரு ordered pair.'),
+      act() { div('card', `<div class="big" style="color:#2346ff">${esc(tx(T('Ordered pair', 'வரிசைச் சோடி', 'Ordered pair')))}</div><div class="mid">(first, second)</div>`, 'left:30%;right:30%;top:36%;text-align:center;animation:pop .4s') } },
+  ],
+})
 
-/* ---------- voice ---------- */
-let voices = []
-const loadVoices = () => { try { voices = speechSynthesis.getVoices() } catch (e) { voices = [] } }
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices }
-function pickVoice() {
-  if (lang === 'ta') return voices.find(v => /^ta/i.test(v.lang))
-  return voices.find(v => /en[-_]IN/i.test(v.lang)) || voices.find(v => /en[-_]GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang))
-}
-function spoken(s, l = lang) {
-  return l === 'ta'
-    ? s.replace(/×/g, ' பெருக்கல் ').replace(/≠/g, ' சமம் அல்ல ').replace(/[{}]/g, ' ')
-    : s.replace(/n\(([AB]) × ([AB])\)/g, 'n of $1 cross $2').replace(/n\(([AB])\)/g, 'n of $1').replace(/×/g, ' cross ').replace(/≠/g, ' is not equal to ').replace(/[{}]/g, ' ')
-}
-/* Natural teacher voice (Gemini, via /api/tts) with the device voice as a fallback */
-const player = new Audio(); player.preload = 'auto'
-const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
-let natural = null // true once every line of this lesson is recorded
-let prep = { en: null, ta: null }
-let naturalNext = null // switch voices only at a scene change, never mid-scene
-const audioCache = new Map()
-function authToken() {
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.+-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); return v?.access_token || v?.currentSession?.access_token || null } } } catch (e) {}
-  return null
-}
-function fetchVoice(text, l = lang) {
-  const key = l + '|' + text
-  if (audioCache.has(key)) return audioCache.get(key)
-  const tok = authToken()
-  if (!tok || !natural) return Promise.resolve(null)
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000)
-  const p = fetch('/api/tts', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ text: spoken(text, l), lang: l }) })
-    .then(r => { clearTimeout(t); if (r.status !== 200) throw new Error(r.status); return r.blob() })
-    .then(b => URL.createObjectURL(b))
-    .catch(() => { audioCache.delete(key); return null })
-  audioCache.set(key, p); return p
-}
-const txl = (o, l) => (o && typeof o === 'object' && 'en' in o) ? (o[l] || o.en) : o
-function allLines(l) {
-  const out = [l === 'ta' ? 'சரி!' : 'Correct!', l === 'ta' ? 'மீண்டும் முயற்சி செய்யுங்கள்.' : 'Not quite. Try again.', l === 'ta' ? 'பாடம் நிறைவு! அருமை!' : 'Lesson complete! Well done!']
-  S.forEach(sc => sc.steps.forEach(st => {
-    if (st.say) out.push(txl(st.say, l)); if (st.hint) out.push(txl(st.hint, l))
-    if (st.quiz) { out.push(txl(st.quiz.q, l)); out.push((l === 'ta' ? 'சரி! ' : 'Correct! ') + txl(st.quiz.ex, l)) }
-  }))
-  return out.map(t => spoken(t, l))
-}
-const prepRuns = {}
-function prepare(l = lang) { if (!prepRuns[l]) prepRuns[l] = prepareRun(l).finally(() => { prepRuns[l] = null }); return prepRuns[l] }
-async function prepareRun(l) {
-  const tok = authToken(); if (!tok) { voiceNote(); return }
-  try {
-    const r = await fetch('/api/tts/prepare', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ lang: l, texts: allLines(l) }) })
-    const d = await r.json(); prep[l] = d
-    if (l === lang) { const ok = d.total > 0 && d.ready === d.total; if (!started || (si === 0 && ki === 0)) natural = ok; else if (ok !== natural) naturalNext = ok; voiceNote() }
-  } catch (e) { voiceNote() }
-}
-function prefetch() {
-  let s = si, k = ki, n = 0
-  while (n < 3) { k++; if (!S[s].steps[k]) { s++; k = 0; if (!S[s]) break }
-    const st = S[s].steps[k]; const t = st.say ? tx(st.say) : st.quiz ? tx(st.quiz.q) : null
-    if (t) fetchVoice(t); n++ }
-}
-function speakDevice(plain, res) {
-  const fallback = () => later(res, Math.max(1600, plain.length * 62))
-  const v = pickVoice()
-  if (!('speechSynthesis' in window) || !v) { fallback(); return }
-  try {
-    speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(spoken(plain))
-    u.voice = v; u.lang = v.lang; u.rate = lang === 'ta' ? 0.9 : 0.95
-    let done = false; const fin = () => { if (!done) { done = true; res() } }
-    u.onend = fin; u.onerror = fin
-    later(fin, plain.length * 110 + 4000)
-    speechSynthesis.speak(u)
-  } catch (e) { fallback() }
-}
-function speak(text) {
-  const plain = String(text), my = token
-  return new Promise(res => {
-    if (!voiceOn) { later(res, Math.max(1600, plain.length * 62)); return }
-    fetchVoice(plain).then(url => {
-      if (my !== token) return res()
-      if (!url) return speakDevice(plain, res)
-      let done = false; const fin = () => { if (!done) { done = true; player.onended = null; res() } }
-      player.onended = fin; player.onerror = () => speakDevice(plain, fin)
-      player.src = url; player.currentTime = 0
-      const pr = player.play(); if (pr && pr.catch) pr.catch(() => speakDevice(plain, fin))
-      later(fin, plain.length * 140 + 8000)
-    })
-    prefetch()
-  })
-}
-function hush() { try { speechSynthesis.cancel() } catch (e) {} try { player.pause() } catch (e) {} }
-function voiceNote() {
-  const v = pickVoice()
-  const pg = prep[lang]
-  $('#vnote').textContent = !voiceOn ? '' : natural ? (lang === 'ta' ? 'இயல்பான ஆசிரியர் குரல் இயக்கத்தில் உள்ளது.' : 'Natural teacher voice is on.') : (pg && pg.total) ? (lang === 'ta' ? `இயல்பான ஆசிரியர் குரல் பதிவாகிறது: ${pg.ready} / ${pg.total} வரிகள் தயார். அதுவரை சாதனக் குரல்.` : `Natural teacher voice is being recorded: ${pg.ready} of ${pg.total} lines ready. Using the device voice until then.`) : !authToken() ? (lang === 'ta' ? 'இயல்பான குரலுக்கு Appdemy-இல் உள்நுழையவும். இப்போது சாதனக் குரல்.' : 'Log in to Appdemy for the natural teacher voice. Using the device voice for now.') : !('speechSynthesis' in window) ? 'This browser has no voice. Captions are shown instead.'
-    : v ? '' : lang === 'ta' ? 'இந்தச் சாதனத்தில் தமிழ்க் குரல் இல்லை; உரை மட்டும் காட்டப்படுகிறது. (iPad: Settings → Accessibility → Spoken Content → Voices → Tamil)' : 'No English voice found on this device. Captions are shown instead.'
-}
+// 2. Grid
+S.push({
+  name: T('On a grid', 'வரைபடத்தில்', 'Graph-ல'),
+  draw() { this.P = grid({ ox: 110, oy: 400, u: 56, nx: 6, ny: 5 }) },
+  steps: [
+    { say: T('In maths we write an ordered pair in brackets, like (a, b). a is the first component and b is the second component.', 'கணிதத்தில் வரிசைச் சோடியை (a, b) என அடைப்புக்குள் எழுதுகிறோம். a முதல் உறுப்பு, b இரண்டாம் உறுப்பு.', 'Maths-ல ordered pair-ஐ (a, b) னு bracket-க்குள்ள எழுதுவோம். a first component, b second component.'),
+      act() { div('card', `<div class="big">( <span style="color:#2346ff">a</span> , <span style="color:#ff4b33">b</span> )</div><div class="mid"><span style="color:#2346ff">a</span> = ${esc(tx(T('first component', 'முதல் உறுப்பு', 'first component')))}<br><span style="color:#ff4b33">b</span> = ${esc(tx(T('second component', 'இரண்டாம் உறுப்பு', 'second component')))}</div>`, 'right:4%;top:8%;width:36%;animation:pop .4s') } },
+    { say: T('The pair (3, 5) means: go 3 steps right, then 5 steps up.', '(3, 5) என்றால்: வலப்புறம் 3 அடி, பிறகு மேலே 5 அடி.', '(3, 5) னா: right side 3 steps, அப்புறம் மேல 5 steps.'),
+      act() { ov.innerHTML = ''; const P = S[1].P; const [x, y] = P(3, 5); drawLine(`M${P(0, 0)} H${x}`, C.cob, 900); later(() => drawLine(`M${x} ${P(0, 0)[1]} V${y}`, C.cob, 1000), 950); later(() => dot(x, y, C.cob, 11, '(3, 5)'), 2000) } },
+    { say: T('Now (5, 3): 5 steps right, 3 steps up. A different point! So (3, 5) is not equal to (5, 3).', 'இப்போது (5, 3): வலப்புறம் 5, மேலே 3. இது வேறு புள்ளி! எனவே (3, 5) யும் (5, 3) யும் சமம் அல்ல.', 'இப்போ (5, 3): right 5, மேல 3. இது வேற point! So (3, 5) யும் (5, 3) யும் equal இல்ல.'),
+      act() { const P = S[1].P; const [x, y] = P(5, 3); drawLine(`M${P(0, 0)} H${x}`, C.ver, 900); later(() => drawLine(`M${x} ${P(0, 0)[1]} V${y}`, C.ver, 800), 950); later(() => { dot(x, y, C.ver, 11, '(5, 3)'); div('card', '<div class="big">(3, 5) ≠ (5, 3)</div>', 'right:4%;top:8%;animation:pop .4s') }, 1800) } },
+    { say: T('Your turn. Tap the point (2, 4).', 'உங்கள் முறை. (2, 4) என்ற புள்ளியைத் தொடுங்கள்.', 'உங்க turn. (2, 4) point-ஐ tap பண்ணுங்க.'),
+      hint: T('2 steps right, then 4 steps up.', 'வலப்புறம் 2, பிறகு மேலே 4.', 'Right 2, அப்புறம் மேல 4.'),
+      wait(ctx) { ov.innerHTML = ''; const P = S[1].P; for (let i = 1; i <= 6; i++) for (let j = 1; j <= 5; j++) { const [x, y] = P(i, j); const c = h('circle', { cx: x, cy: y, r: 16, fill: 'transparent', class: 'tap' }); h('circle', { cx: x, cy: y, r: 4, fill: '#c3cbe8', 'pointer-events': 'none' }); c.onclick = () => { if (i === 2 && j === 4) { dot(x, y, C.ok, 12, '(2, 4)'); ctx.ok() } else { const m = dot(x, y, C.ver, 8); later(() => m.remove(), 500); ctx.miss() } } } } },
+    { say: T('Two ordered pairs are equal only when the first parts match and the second parts match.', 'முதல் உறுப்புகளும் இரண்டாம் உறுப்புகளும் சமமாக இருந்தால் மட்டுமே இரண்டு வரிசைச் சோடிகள் சமம்.', 'First parts match ஆகணும், second parts-உம் match ஆகணும். அப்போதான் ரெண்டு ordered pairs equal.'),
+      act() { div('card', `<div class="big">(a, b) = (c, d)</div><div class="mid">⇔ a = c , b = d</div>`, 'right:4%;top:8%;animation:pop .4s') } },
+    { quiz: { q: T('If (x, 4) = (6, y), what are x and y?', '(x, 4) = (6, y) எனில், x, y என்ன?', '(x, 4) = (6, y) னா, x உம் y உம் என்ன?'), o: ['x = 6, y = 4', 'x = 4, y = 6', 'x = 6, y = 6'], a: 0,
+      ex: T('First with first: x = 6. Second with second: y = 4.', 'முதலுடன் முதல்: x = 6. இரண்டாவதுடன் இரண்டாவது: y = 4.', 'First-ஐ first கூட: x = 6. Second-ஐ second கூட: y = 4.') } },
+  ],
+})
 
-/* ---------- drawing helpers ---------- */
-const C = { cob: '#2346ff', ver: '#ff4b33', ink: '#121424', soft: '#eaf0ff', ok: '#14a35a', gold: '#f2b632', mut: '#8a90ad' }
-function label(x, y, s, size = 20, fill = C.ink, w = 500, anchor = 'middle') { return h('text', { x, y, 'font-size': size, 'font-weight': w, fill, 'text-anchor': anchor, 'font-family': 'Lexend, Noto Sans Tamil, sans-serif', text: s }) }
-function grid(o) { // o: {ox,oy,u,nx,ny,xs?,ys?}
-  const g = h('g')
-  for (let i = 0; i <= o.nx; i++) h('line', { x1: o.ox + i * o.u, y1: o.oy, x2: o.ox + i * o.u, y2: o.oy - o.ny * o.u, stroke: '#dfe4f5', 'stroke-width': 1.5 }, g)
-  for (let j = 0; j <= o.ny; j++) h('line', { x1: o.ox, y1: o.oy - j * o.u, x2: o.ox + o.nx * o.u, y2: o.oy - j * o.u, stroke: '#dfe4f5', 'stroke-width': 1.5 }, g)
-  h('line', { x1: o.ox, y1: o.oy, x2: o.ox + o.nx * o.u + 18, y2: o.oy, stroke: C.ink, 'stroke-width': 3 }, g)
-  h('line', { x1: o.ox, y1: o.oy, x2: o.ox, y2: o.oy - o.ny * o.u - 18, stroke: C.ink, 'stroke-width': 3 }, g)
-  for (let i = 1; i <= o.nx; i++) label(o.ox + i * o.u, o.oy + 26, String(i), 17, C.mut)
-  for (let j = 1; j <= o.ny; j++) label(o.ox - 18, o.oy - j * o.u + 6, String(j), 17, C.mut)
-  label(o.ox + o.nx * o.u + 30, o.oy + 6, 'x', 20, C.ink, 700); label(o.ox, o.oy - o.ny * o.u - 26, 'y', 20, C.ink, 700)
-  return (x, y) => [o.ox + x * o.u, o.oy - y * o.u]
-}
-function drawLine(d, color, ms = 900, width = 4, dash = false) {
-  const p = h('path', { d, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 })
-  p.style.transition = `stroke-dashoffset ${ms}ms ease-in-out`
-  requestAnimationFrame(() => requestAnimationFrame(() => { p.style.strokeDashoffset = 0 }))
-  if (dash) later(() => { p.setAttribute('stroke-dasharray', '6 7'); p.removeAttribute('pathLength'); p.style.transition = 'none'; p.style.strokeDashoffset = 0 }, ms + 30)
-  return p
-}
-function dot(x, y, color, r = 10, txt) {
-  const c = h('circle', { cx: x, cy: y, r, fill: color, style: 'animation:pop .35s ease-out;transform-box:fill-box;transform-origin:center' })
-  if (txt) label(x + 14, y - 14, txt, 18, color, 700, 'start')
-  return c
-}
-function turn(on) { $('#turn')?.remove(); if (on) { const d = document.createElement('div'); d.id = 'turn'; d.textContent = lang === 'ta' ? 'உங்கள் முறை!' : 'Your turn!'; $('#stage').appendChild(d) } }
-
-/* food drawings */
+// 3. Breakfast Cartesian product
 function food(kind, x, y) {
   const g = h('g', { transform: `translate(${x},${y})` })
   h('ellipse', { cx: 0, cy: 22, rx: 52, ry: 12, fill: '#d7dcef' }, g)
@@ -250,267 +82,129 @@ function food(kind, x, y) {
   if (kind === 'podi') { h('path', { d: 'M-26 18 Q0 -16 26 18 Z', fill: '#9b3b23' }, g); h('circle', { cx: 0, cy: 14, r: 5, fill: '#f2b632' }, g) }
   return g
 }
-
-/* ---------- scenes ---------- */
-const S = []
-
-// 1. Cinema hook
+const MAINS = [['idli', T('Idli', 'இட்லி', 'Idli')], ['dosa', T('Dosa', 'தோசை', 'Dosa')]]
+const SIDES = [['sambar', T('Sambar', 'சாம்பார்', 'Sambar')], ['chutney', T('Chutney', 'சட்னி', 'Chutney')], ['podi', T('Podi', 'பொடி', 'Podi')]]
 S.push({
-  name: T('Your seat', 'உங்கள் இருக்கை'),
+  name: T('Make all pairs', 'எல்லாச் சோடிகள்', 'எல்லா pairs'),
   draw() {
-    h('rect', { width: 800, height: 450, fill: '#1b1f3f' })
-    h('path', { d: 'M150 58 Q400 22 650 58', stroke: '#cfd8ff', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round' })
-    label(400, 84, 'SCREEN', 15, '#9aa3d8', 500)
-    const rows = 'ABCDE'
-    this.seats = {}
-    for (let r = 0; r < 5; r++) {
-      label(178, 142 + r * 58, rows[r], 20, '#cfd8ff', 700)
-      for (let c = 1; c <= 8; c++) {
-        const x = 200 + (c - 1) * 58, y = 118 + r * 58
-        const s = h('rect', { x, y, width: 46, height: 38, rx: 9, fill: '#3a4180', class: 'seat' })
-        this.seats[rows[r] + c] = s
-      }
-    }
-    for (let c = 1; c <= 8; c++) label(223 + (c - 1) * 58, 418, String(c), 16, '#9aa3d8')
-  },
-  steps: [
-    { say: T('Imagine you are at a cinema in Madurai. Your ticket says: Row C, Seat 7.', 'நீங்கள் மதுரையில் ஒரு திரையரங்கில் இருக்கிறீர்கள். உங்கள் டிக்கெட்டில்: வரிசை C, இருக்கை 7.'),
-      act() { div('card', `<div class="mid" style="color:#ff4b33;font-weight:700">TICKET</div><div class="big">Row C · Seat 7</div>`, 'right:3%;top:5%;transform:rotate(3deg);animation:pop .4s') } },
-    { say: T('Can you find your seat? Tap it!', 'உங்கள் இருக்கையைக் கண்டுபிடிக்க முடியுமா? அதைத் தொடுங்கள்!'),
-      hint: T('Row first, then the seat number.', 'முதலில் வரிசை, பிறகு இருக்கை எண்.'),
-      wait(ctx) {
-        const sc = S[0]
-        Object.entries(sc.seats).forEach(([k, el]) => { el.classList.add('tap'); el.onclick = () => {
-          if (k === 'C7') { el.setAttribute('fill', C.ok); ctx.ok() }
-          else { el.setAttribute('fill', C.ver); later(() => el.setAttribute('fill', '#3a4180'), 500); ctx.miss() } } })
-      } },
-    { say: T('Well done! You used two pieces of information in a fixed order: first the row, then the seat.', 'அருமை! இரண்டு தகவல்களை ஒரு குறிப்பிட்ட வரிசையில் பயன்படுத்தினீர்கள்: முதலில் வரிசை, பிறகு இருக்கை.'),
-      act() { const s = S[0].seats.C7; drawLine('M60 176 H555', '#ffb000', 900, 3, true); label(80, 166, '1st: row C', 15, '#ffb000', 700, 'start'); drawLine(`M${+s.getAttribute('x') + 23} 410 V200`, '#7ee0a6', 900, 3, true); label(+s.getAttribute('x') + 30, 440, '2nd: seat 7', 15, '#7ee0a6', 700, 'start') } },
-    { say: T('What if we swap them: Row 7, Seat C? There is no such seat! Order matters.', 'இவற்றை மாற்றினால்? வரிசை 7, இருக்கை C? அப்படி ஒரு இருக்கையே இல்லை! வரிசை முக்கியம்.'),
-      act() { div('card', `<div class="big">(C, 7) ✓</div><div class="big" style="color:#ff4b33;text-decoration:line-through">(7, C)</div>`, 'left:3%;top:40%;animation:pop .4s') } },
-    { say: T('Two values written in a fixed order are called an ordered pair.', 'ஒரு குறிப்பிட்ட வரிசையில் எழுதப்படும் இரண்டு மதிப்புகளை வரிசைச் சோடி என்கிறோம்.'),
-      act() { div('card', `<div class="big" style="color:#2346ff">${lang === 'ta' ? 'வரிசைச் சோடி' : 'Ordered pair'}</div><div class="mid">(first, second)</div>`, 'left:30%;right:30%;top:36%;text-align:center;animation:pop .4s') } },
-  ],
-})
-
-// 2. Grid
-S.push({
-  name: T('On a grid', 'வரைபடத்தில்'),
-  draw() { this.P = grid({ ox: 110, oy: 400, u: 56, nx: 6, ny: 5 }) },
-  steps: [
-    { say: T('In maths we write an ordered pair in brackets, like (a, b). a is the first component and b is the second component.', 'கணிதத்தில் வரிசைச் சோடியை (a, b) என அடைப்புக்குள் எழுதுகிறோம். a முதல் உறுப்பு, b இரண்டாம் உறுப்பு.'),
-      act() { div('card', `<div class="big">( <span style="color:#2346ff">a</span> , <span style="color:#ff4b33">b</span> )</div><div class="mid"><span style="color:#2346ff">a</span> = ${lang === 'ta' ? 'முதல் உறுப்பு' : 'first component'}<br><span style="color:#ff4b33">b</span> = ${lang === 'ta' ? 'இரண்டாம் உறுப்பு' : 'second component'}</div>`, 'right:4%;top:8%;width:36%;animation:pop .4s') } },
-    { say: T('The pair (3, 5) means: go 3 steps right, then 5 steps up.', '(3, 5) என்றால்: வலப்புறம் 3 அடி, பிறகு மேலே 5 அடி.'),
-      act() { ov.innerHTML = ''; const P = S[1].P; const [x, y] = P(3, 5); drawLine(`M${P(0, 0)} H${x}`, C.cob, 900); later(() => drawLine(`M${x} ${P(0, 0)[1]} V${y}`, C.cob, 1000), 950); later(() => dot(x, y, C.cob, 11, '(3, 5)'), 2000) } },
-    { say: T('Now (5, 3): 5 steps right, 3 steps up. A different point! So (3, 5) is not equal to (5, 3).', 'இப்போது (5, 3): வலப்புறம் 5, மேலே 3. இது வேறு புள்ளி! எனவே (3, 5) யும் (5, 3) யும் சமம் அல்ல.'),
-      act() { const P = S[1].P; const [x, y] = P(5, 3); drawLine(`M${P(0, 0)} H${x}`, C.ver, 900); later(() => drawLine(`M${x} ${P(0, 0)[1]} V${y}`, C.ver, 800), 950); later(() => { dot(x, y, C.ver, 11, '(5, 3)'); div('card', '<div class="big">(3, 5) ≠ (5, 3)</div>', 'right:4%;top:8%;animation:pop .4s') }, 1800) } },
-    { say: T('Your turn. Tap the point (2, 4).', 'உங்கள் முறை. (2, 4) என்ற புள்ளியைத் தொடுங்கள்.'),
-      hint: T('2 steps right, then 4 steps up.', 'வலப்புறம் 2, பிறகு மேலே 4.'),
-      wait(ctx) { ov.innerHTML = ''; const P = S[1].P; for (let i = 1; i <= 6; i++) for (let j = 1; j <= 5; j++) { const [x, y] = P(i, j); const c = h('circle', { cx: x, cy: y, r: 16, fill: 'transparent', class: 'tap' }); h('circle', { cx: x, cy: y, r: 4, fill: '#c3cbe8', 'pointer-events': 'none' }); c.onclick = () => { if (i === 2 && j === 4) { dot(x, y, C.ok, 12, '(2, 4)'); ctx.ok() } else { const m = dot(x, y, C.ver, 8); later(() => m.remove(), 500); ctx.miss() } } } } },
-    { say: T('Two ordered pairs are equal only when the first parts match and the second parts match.', 'முதல் உறுப்புகளும் இரண்டாம் உறுப்புகளும் சமமாக இருந்தால் மட்டுமே இரண்டு வரிசைச் சோடிகள் சமம்.'),
-      act() { div('card', `<div class="big">(a, b) = (c, d)</div><div class="mid">${lang === 'ta' ? 'என்றால்' : 'means'} a = c ${lang === 'ta' ? 'மற்றும்' : 'and'} b = d</div>`, 'right:4%;top:8%;animation:pop .4s') } },
-    { quiz: { q: T('If (x, 4) = (6, y), what are x and y?', '(x, 4) = (6, y) எனில், x, y என்ன?'), o: ['x = 6, y = 4', 'x = 4, y = 6', 'x = 6, y = 6'], a: 0,
-      ex: T('First with first: x = 6. Second with second: y = 4.', 'முதலுடன் முதல்: x = 6. இரண்டாவதுடன் இரண்டாவது: y = 4.') } },
-  ],
-})
-
-// 3. Breakfast Cartesian product
-const MAINS = [['idli', T('Idli', 'இட்லி')], ['dosa', T('Dosa', 'தோசை')]]
-const SIDES = [['sambar', T('Sambar', 'சாம்பார்')], ['chutney', T('Chutney', 'சட்னி')], ['podi', T('Podi', 'பொடி')]]
-S.push({
-  name: T('Make all pairs', 'எல்லாச் சோடிகள்'),
-  draw() {
-    h('rect', { x: 40, y: 40, width: 220, height: 330, rx: 22, fill: '#eaf0ff' }); label(150, 76, lang === 'ta' ? 'A = முக்கிய உணவு' : 'A = Mains', 20, C.cob, 700)
-    h('rect', { x: 540, y: 20, width: 220, height: 390, rx: 22, fill: '#fff0ec' }); label(650, 56, lang === 'ta' ? 'B = தொட்டுக்கை' : 'B = Sides', 20, C.ver, 700)
-    this.m = MAINS.map(([k, n], i) => { const y = 140 + i * 130; const g = h('g', { class: 'tap' }); h('rect', { x: 60, y: y - 50, width: 180, height: 110, rx: 16, fill: '#fff', stroke: '#c9d3ff', 'stroke-width': 3 }, g); g.appendChild(food(k, 150, y - 8)); const t = label(150, y + 46, tx(n), 19, C.ink, 700); g.appendChild(t); return { k, n, g, x: 240, y } })
-    this.s = SIDES.map(([k, n], i) => { const y = 112 + i * 118; const g = h('g', { class: 'tap' }); h('rect', { x: 560, y: y - 46, width: 180, height: 102, rx: 16, fill: '#fff', stroke: '#ffd0c6', 'stroke-width': 3 }, g); g.appendChild(food(k, 650, y - 8)); const t = label(650, y + 42, tx(n), 19, C.ink, 700); g.appendChild(t); return { k, n, g, x: 560, y } })
+    h('rect', { x: 40, y: 40, width: 220, height: 330, rx: 22, fill: '#eaf0ff' }); label(150, 76, tx(T('A = Mains', 'A = முக்கிய உணவு', 'A = Main dish')), 20, C.cob, 700)
+    h('rect', { x: 540, y: 20, width: 220, height: 390, rx: 22, fill: '#fff0ec' }); label(650, 56, tx(T('B = Sides', 'B = தொட்டுக்கை', 'B = Side dish')), 20, C.ver, 700)
+    this.m = MAINS.map(([k, n], i) => { const y = 140 + i * 130; const g = h('g', { class: 'tap' }); h('rect', { x: 60, y: y - 50, width: 180, height: 110, rx: 16, fill: '#fff', stroke: '#c9d3ff', 'stroke-width': 3 }, g); g.appendChild(food(k, 150, y - 8)); label(150, y + 46, tx(n), 19, C.ink, 700, 'middle', g); return { k, n, g, x: 240, y } })
+    this.s = SIDES.map(([k, n], i) => { const y = 112 + i * 118; const g = h('g', { class: 'tap' }); h('rect', { x: 560, y: y - 46, width: 180, height: 102, rx: 16, fill: '#fff', stroke: '#ffd0c6', 'stroke-width': 3 }, g); g.appendChild(food(k, 650, y - 8)); label(650, y + 42, tx(n), 19, C.ink, 700, 'middle', g); return { k, n, g, x: 560, y } })
     this.lines = h('g')
   },
   steps: [
-    { say: T('Breakfast time! Amma has made two main dishes: idli and dosa. And three side dishes: sambar, chutney and podi.', 'காலை உணவு நேரம்! அம்மா இரண்டு முக்கிய உணவுகள் செய்திருக்கிறார்: இட்லி, தோசை. மூன்று தொட்டுக்கைகள்: சாம்பார், சட்னி, பொடி.') },
-    { say: T('Each plate gets one main and one side. How many different plates are possible?', 'ஒவ்வொரு தட்டிலும் ஒரு முக்கிய உணவும் ஒரு தொட்டுக்கையும். எத்தனை வெவ்வேறு தட்டுகள் செய்யலாம்?') },
-    { say: T('Tap a main dish, then a side dish, to make a plate. Find them all!', 'ஒரு முக்கிய உணவைத் தொட்டு, பிறகு ஒரு தொட்டுக்கையைத் தொடுங்கள். எல்லா தட்டுகளையும் கண்டுபிடியுங்கள்!'),
-      hint: T('Pick a main on the left first.', 'முதலில் இடப்புறம் ஒரு முக்கிய உணவைத் தொடுங்கள்.'),
+    { say: T('Breakfast time! Amma has made two main dishes: idli and dosa. And three side dishes: sambar, chutney and podi.', 'காலை உணவு நேரம்! அம்மா இரண்டு முக்கிய உணவுகள் செய்திருக்கிறார்: இட்லி, தோசை. மூன்று தொட்டுக்கைகள்: சாம்பார், சட்னி, பொடி.', 'Breakfast time! அம்மா ரெண்டு main dish பண்ணிருக்காங்க: idli, dosa. மூணு side dish: sambar, chutney, podi.') },
+    { say: T('Each plate gets one main and one side. How many different plates are possible?', 'ஒவ்வொரு தட்டிலும் ஒரு முக்கிய உணவும் ஒரு தொட்டுக்கையும். எத்தனை வெவ்வேறு தட்டுகள் செய்யலாம்?', 'ஒவ்வொரு plate-லயும் ஒரு main, ஒரு side. மொத்தம் எத்தனை different plates பண்ணலாம்?') },
+    { say: T('Tap a main dish, then a side dish, to make a plate. Find them all!', 'ஒரு முக்கிய உணவைத் தொட்டு, பிறகு ஒரு தொட்டுக்கையைத் தொடுங்கள். எல்லா தட்டுகளையும் கண்டுபிடியுங்கள்!', 'ஒரு main dish-ஐ tap பண்ணுங்க, அப்புறம் ஒரு side dish. எல்லா plates-ஐயும் கண்டுபிடிங்க!'),
+      hint: T('Pick a main on the left first.', 'முதலில் இடப்புறம் ஒரு முக்கிய உணவைத் தொடுங்கள்.', 'First left side-ல ஒரு main dish-ஐ select பண்ணுங்க.'),
       wait(ctx) {
         const sc = S[2]; let sel = null; const made = new Set()
-        const tray = div('card', `<div class="mid" style="font-weight:700">${lang === 'ta' ? 'தட்டுகள்' : 'Plates'}: <span id="cnt">0</span> / ?</div><div id="tray"></div>`, 'left:34.5%;right:34.5%;bottom:3%;padding:1.2cqw 1.4cqw;max-height:44%;overflow:auto')
+        const plates = tx(T('Plates', 'தட்டுகள்', 'Plates'))
+        const tray = div('card', `<div class="mid" style="font-weight:700">${esc(plates)}: <span id="cnt">0</span> / ?</div><div id="tray"></div>`, 'left:34.5%;right:34.5%;bottom:3%;padding:1.2cqw 1.4cqw;max-height:44%;overflow:auto')
         const mark = (m, on) => m.g.querySelector('rect').setAttribute('stroke', on ? C.cob : '#c9d3ff')
-        sc.m.forEach(m => m.g.onclick = () => { sc.m.forEach(x => mark(x, false)); sel = m; mark(m, true) })
-        sc.s.forEach(s => s.g.onclick = () => {
+        sc.m.forEach((m) => (m.g.onclick = () => { sc.m.forEach((x) => mark(x, false)); sel = m; mark(m, true) }))
+        sc.s.forEach((s) => (s.g.onclick = () => {
           if (!sel) { ctx.miss(); return }
           const key = sel.k + s.k
-          if (made.has(key)) { cap.innerHTML = `<span class="hint">${lang === 'ta' ? 'இந்தத் தட்டு ஏற்கனவே உள்ளது!' : 'You already made that plate!'}</span>`; return }
+          if (made.has(key)) { hint(U().already); return }
           made.add(key)
-          const l = drawLine(`M${sel.x} ${sel.y} C 390 ${sel.y}, 410 ${s.y}, ${s.x} ${s.y}`, made.size % 2 ? C.cob : C.ver, 500, 3); sc.lines.appendChild(l)
+          sc.lines.appendChild(drawLine(`M${sel.x} ${sel.y} C 390 ${sel.y}, 410 ${s.y}, ${s.x} ${s.y}`, made.size % 2 ? C.cob : C.ver, 500, 3))
           tray.querySelector('#tray').insertAdjacentHTML('beforeend', `<span class="chip">(${esc(tx(sel.n))}, ${esc(tx(s.n))})</span>`)
           tray.querySelector('#cnt').textContent = made.size
-          if (made.size === 6) { tray.querySelector('.mid').innerHTML = `${lang === 'ta' ? 'தட்டுகள்' : 'Plates'}: 6 ✓`; later(ctx.ok, 600) }
-        })
+          if (made.size === 6) { tray.querySelector('.mid').innerHTML = `${esc(plates)}: 6 ✓`; later(ctx.ok, 600) }
+        }))
       } },
-    { say: T('Six plates! Each plate is an ordered pair: (main, side). The set of all these pairs is called the Cartesian product, A × B.', 'ஆறு தட்டுகள்! ஒவ்வொன்றும் ஒரு வரிசைச் சோடி: (முக்கிய உணவு, தொட்டுக்கை). இந்த எல்லாச் சோடிகளின் கணம் கார்டீசியன் பெருக்கல் A × B எனப்படும்.'),
-      act() { div('card', `<div class="mid" style="font-weight:700;color:#2346ff">${lang === 'ta' ? 'கார்டீசியன் பெருக்கல்' : 'Cartesian product'}</div><div class="big">A × B</div>`, 'left:36%;right:36%;top:4%;text-align:center;animation:pop .4s') } },
-    { say: T('2 mains times 3 sides gives 6 pairs. So n(A × B) = n(A) × n(B).', '2 முக்கிய உணவுகள் பெருக்கல் 3 தொட்டுக்கைகள் = 6 சோடிகள். எனவே n(A × B) = n(A) × n(B).'),
+    { say: T('Six plates! Each plate is an ordered pair: (main, side). The set of all these pairs is called the Cartesian product, A × B.', 'ஆறு தட்டுகள்! ஒவ்வொன்றும் ஒரு வரிசைச் சோடி: (முக்கிய உணவு, தொட்டுக்கை). இந்த எல்லாச் சோடிகளின் கணம் கார்டீசியன் பெருக்கல் A × B எனப்படும்.', 'ஆறு plates! ஒவ்வொரு plate-உம் ஒரு ordered pair: (main, side). இந்த எல்லா pairs-ஓட set-க்கு பேரு Cartesian product, A × B.'),
+      act() { div('card', `<div class="mid" style="font-weight:700;color:#2346ff">${esc(tx(T('Cartesian product', 'கார்டீசியன் பெருக்கல்', 'Cartesian product')))}</div><div class="big">A × B</div>`, 'left:36%;right:36%;top:4%;text-align:center;animation:pop .4s') } },
+    { say: T('2 mains times 3 sides gives 6 pairs. So n(A × B) = n(A) × n(B).', '2 முக்கிய உணவுகள் பெருக்கல் 3 தொட்டுக்கைகள் = 6 சோடிகள். எனவே n(A × B) = n(A) × n(B).', '2 mains × 3 sides = 6 pairs. So n(A × B) = n(A) × n(B).'),
       act() { ov.querySelectorAll('.card')[1]?.remove(); div('card', `<div class="big" style="font-size:3.4cqw">n(A × B) = n(A) × n(B)</div><div class="big" style="color:#ff4b33">2 × 3 = 6</div>`, 'left:33%;right:33%;top:32%;text-align:center;background:#121424;color:#fff;animation:pop .4s') } },
   ],
 })
 
 // 4. A×B vs B×A
 S.push({
-  name: T('A × B or B × A?', 'A × B அல்லது B × A?'),
+  name: T('A × B or B × A?', 'A × B அல்லது B × A?', 'A × B or B × A?'),
   draw() { h('rect', { width: 800, height: 450, fill: '#f6f8ff' }) },
   steps: [
-    { say: T('Is A × B the same as B × A? Let\'s check.', 'A × B யும் B × A யும் ஒன்றா? பார்ப்போம்.'),
+    { say: T("Is A × B the same as B × A? Let's check.", 'A × B யும் B × A யும் ஒன்றா? பார்ப்போம்.', 'A × B யும் B × A யும் same-ஆ? Check பண்ணலாம்.'),
       act() { div('card', `<div class="big" style="color:#2346ff">A × B</div>`, 'left:8%;top:8%;width:38%;animation:pop .4s'); div('card', `<div class="big" style="color:#ff4b33">B × A</div>`, 'right:8%;top:8%;width:38%;animation:pop .4s') } },
-    { say: T('In A × B the first item always comes from A, like (Idli, Sambar). In B × A the first item comes from B, like (Sambar, Idli).', 'A × B இல் முதல் உறுப்பு எப்போதும் A யிலிருந்து: (இட்லி, சாம்பார்). B × A இல் முதல் உறுப்பு B யிலிருந்து: (சாம்பார், இட்லி).'),
+    { say: T('In A × B the first item always comes from A, like (Idli, Sambar). In B × A the first item comes from B, like (Sambar, Idli).', 'A × B இல் முதல் உறுப்பு எப்போதும் A யிலிருந்து: (இட்லி, சாம்பார்). B × A இல் முதல் உறுப்பு B யிலிருந்து: (சாம்பார், இட்லி).', 'A × B-ல first item எப்பவுமே A-ல இருந்து வரும், like (Idli, Sambar). B × A-ல first item B-ல இருந்து: (Sambar, Idli).'),
       act() {
-        const ab = [], ba = []; MAINS.forEach(m => SIDES.forEach(s => { ab.push(`(${tx(m[1])}, ${tx(s[1])})`); ba.push(`(${tx(s[1])}, ${tx(m[1])})`) }))
-        div('card', ab.map((p, i) => `<span class="chip" style="animation-delay:${i * .15}s">${esc(p)}</span>`).join(''), 'left:8%;top:30%;width:38%')
-        div('card', ba.map((p, i) => `<span class="chip" style="background:#fff0ec;color:#8a2a17;animation-delay:${i * .15}s">${esc(p)}</span>`).join(''), 'right:8%;top:30%;width:38%')
+        const ab = [], ba = []; MAINS.forEach((m) => SIDES.forEach((s) => { ab.push(`(${tx(m[1])}, ${tx(s[1])})`); ba.push(`(${tx(s[1])}, ${tx(m[1])})`) }))
+        div('card', ab.map((p, i) => `<span class="chip" style="animation-delay:${i * 0.15}s">${esc(p)}</span>`).join(''), 'left:8%;top:30%;width:38%')
+        div('card', ba.map((p, i) => `<span class="chip" style="background:#fff0ec;color:#8a2a17;animation-delay:${i * 0.15}s">${esc(p)}</span>`).join(''), 'right:8%;top:30%;width:38%')
       } },
-    { say: T('Both have 6 pairs, but the pairs are different. So A × B ≠ B × A, unless A and B are the same set.', 'இரண்டிலும் 6 சோடிகள், ஆனால் சோடிகள் வேறு. A யும் B யும் ஒரே கணமாக இல்லாவிட்டால், A × B ≠ B × A.'),
+    { say: T('Both have 6 pairs, but the pairs are different. So A × B ≠ B × A, unless A and B are the same set.', 'இரண்டிலும் 6 சோடிகள், ஆனால் சோடிகள் வேறு. A யும் B யும் ஒரே கணமாக இல்லாவிட்டால், A × B ≠ B × A.', 'ரெண்டுலயும் 6 pairs தான், ஆனா pairs வேற வேற. So A-உம் B-உம் same set இல்லன்னா, A × B ≠ B × A.'),
       act() { div('card', `<div class="big">A × B ≠ B × A</div><div class="mid">n(A × B) = n(B × A) = 6</div>`, 'left:28%;right:28%;bottom:6%;text-align:center;background:#121424;color:#fff;animation:pop .4s') } },
-    { quiz: { q: T('A = {1, 2} and B = {x, y, z}. How many elements are in B × A?', 'A = {1, 2}, B = {x, y, z}. B × A இல் எத்தனை உறுப்புகள்?'), o: ['6', '5', '9'], a: 0, ex: T('n(B) × n(A) = 3 × 2 = 6.', 'n(B) × n(A) = 3 × 2 = 6.') } },
+    { quiz: { q: T('A = {1, 2} and B = {x, y, z}. How many elements are in B × A?', 'A = {1, 2}, B = {x, y, z}. B × A இல் எத்தனை உறுப்புகள்?', 'A = {1, 2}, B = {x, y, z}. B × A-ல எத்தனை elements?'), o: ['6', '5', '9'], a: 0, ex: T('n(B) × n(A) = 3 × 2 = 6.', 'n(B) × n(A) = 3 × 2 = 6.', 'n(B) × n(A) = 3 × 2 = 6.') } },
   ],
 })
 
 // 5. Picture of A×B
 S.push({
-  name: T('Draw it', 'வரைந்து பார்'),
+  name: T('Draw it', 'வரைந்து பார்', 'Draw பண்ணு'),
   draw() { this.P = grid({ ox: 110, oy: 400, u: 62, nx: 4, ny: 5 }) },
   steps: [
-    { say: T('When A and B are sets of numbers, we can draw A × B as dots. Let A = {1, 2, 3} and B = {4, 5}.', 'A, B எண்களின் கணங்களாக இருந்தால், A × B ஐப் புள்ளிகளாக வரையலாம். A = {1, 2, 3}, B = {4, 5} என்க.'),
+    { say: T('When A and B are sets of numbers, we can draw A × B as dots. Let A = {1, 2, 3} and B = {4, 5}.', 'A, B எண்களின் கணங்களாக இருந்தால், A × B ஐப் புள்ளிகளாக வரையலாம். A = {1, 2, 3}, B = {4, 5} என்க.', 'A-உம் B-உம் numbers-ஓட sets-ஆ இருந்தா, A × B-ஐ dots-ஆ draw பண்ணலாம். A = {1, 2, 3}, B = {4, 5} னு வெச்சுக்கலாம்.'),
       act() { div('card', `<div class="big" style="font-size:3.2cqw"><span style="color:#2346ff">A = {1, 2, 3}</span><br><span style="color:#ff4b33">B = {4, 5}</span></div>`, 'right:5%;top:10%;animation:pop .4s') } },
-    { say: T('Each dot is one ordered pair. 3 × 2 gives 6 dots.', 'ஒவ்வொரு புள்ளியும் ஒரு வரிசைச் சோடி. 3 × 2 = 6 புள்ளிகள்.'),
-      act() { const P = S[4].P; let i = 0; [1, 2, 3].forEach(a => [4, 5].forEach(b => { const [x, y] = P(a, b); later(() => dot(x, y, C.cob, 10, `(${a}, ${b})`), 300 + i++ * 450) })) } },
-    { say: T('Tap the dot for (3, 4).', '(3, 4) க்கான புள்ளியைத் தொடுங்கள்.'), hint: T('Go to 3 on the x-axis, then up to 4.', 'x அச்சில் 3, பிறகு மேலே 4.'),
-      wait(ctx) { const P = S[4].P; [1, 2, 3].forEach(a => [4, 5].forEach(b => { const [x, y] = P(a, b); const c = h('circle', { cx: x, cy: y, r: 22, fill: 'transparent', class: 'tap' }); c.onclick = () => { if (a === 3 && b === 4) { h('circle', { cx: x, cy: y, r: 18, fill: 'none', stroke: C.ok, 'stroke-width': 5 }); ctx.ok() } else ctx.miss() } })) } },
+    { say: T('Each dot is one ordered pair. 3 × 2 gives 6 dots.', 'ஒவ்வொரு புள்ளியும் ஒரு வரிசைச் சோடி. 3 × 2 = 6 புள்ளிகள்.', 'ஒவ்வொரு dot-உம் ஒரு ordered pair. 3 × 2 = 6 dots.'),
+      act() { const P = S[4].P; let i = 0; [1, 2, 3].forEach((a) => [4, 5].forEach((b) => { const [x, y] = P(a, b); later(() => dot(x, y, C.cob, 10, `(${a}, ${b})`), 300 + i++ * 450) })) } },
+    { say: T('Tap the dot for (3, 4).', '(3, 4) க்கான புள்ளியைத் தொடுங்கள்.', '(3, 4)-க்கான dot-ஐ tap பண்ணுங்க.'), hint: T('Go to 3 on the x-axis, then up to 4.', 'x அச்சில் 3, பிறகு மேலே 4.', 'x-axis-ல 3, அப்புறம் மேல 4.'),
+      wait(ctx) { const P = S[4].P; [1, 2, 3].forEach((a) => [4, 5].forEach((b) => { const [x, y] = P(a, b); const c = h('circle', { cx: x, cy: y, r: 22, fill: 'transparent', class: 'tap' }); c.onclick = () => { if (a === 3 && b === 4) { h('circle', { cx: x, cy: y, r: 18, fill: 'none', stroke: C.ok, 'stroke-width': 5 }); ctx.ok() } else ctx.miss() } })) } },
   ],
 })
 
 // 6. Real life
 S.push({
-  name: T('Real life', 'அன்றாட வாழ்வில்'),
-  draw() { h('rect', { width: 800, height: 450, fill: '#fffdf8' }); this.tiles = [] },
+  name: T('Real life', 'அன்றாட வாழ்வில்', 'Real life-ல'),
+  draw() { h('rect', { width: 800, height: 450, fill: '#fffdf8' }) },
   steps: [
-    { say: T('You use ordered pairs every day.', 'நாம் தினமும் வரிசைச் சோடிகளைப் பயன்படுத்துகிறோம்.') },
-    { say: T('A chess square like e4 is the pair (e, 4).', 'சதுரங்கத்தில் e4 என்ற கட்டம் (e, 4) என்ற சோடி.'),
-      act() { const g = h('g', { transform: 'translate(40,60)', style: 'animation:pop .4s' }); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) h('rect', { x: i * 26, y: j * 26, width: 26, height: 26, fill: (i + j) % 2 ? '#7a5a3a' : '#f0d9b5' }, g); h('rect', { x: 4 * 26, y: 2 * 26, width: 26, height: 26, fill: C.ver }, g); label(78, 190, '(e, 4)', 22, C.ink, 700).setAttribute('transform', 'translate(40,60)') } },
-    { say: T('Google Maps finds Madurai using the pair (latitude, longitude), about (9.9, 78.1).', 'கூகுள் மேப்ஸ் மதுரையை (அட்சரேகை, தீர்க்கரேகை) என்ற சோடியால் கண்டுபிடிக்கிறது: சுமார் (9.9, 78.1).'),
-      act() { const g = h('g', { transform: 'translate(230,60)', style: 'animation:pop .4s' }); h('rect', { width: 156, height: 156, rx: 14, fill: '#dff3e6' }, g); h('path', { d: 'M0 100 Q60 70 156 110', stroke: '#9fc6f5', 'stroke-width': 10, fill: 'none' }, g); h('path', { d: 'M78 30 a22 22 0 0 1 22 22 c0 18 -22 40 -22 40 s-22 -22 -22 -40 a22 22 0 0 1 22 -22z', fill: C.ver }, g); h('circle', { cx: 78, cy: 52, r: 8, fill: '#fff' }, g); label(78, 190, '(9.9, 78.1)', 20, C.ink, 700, 'middle').setAttribute('transform', 'translate(230,60)') } },
-    { say: T('Your school timetable uses (day, period), like (Monday, 3).', 'பள்ளி கால அட்டவணை (நாள், பாடவேளை) பயன்படுத்துகிறது, (திங்கள், 3) போல.'),
-      act() { const g = h('g', { transform: 'translate(420,60)', style: 'animation:pop .4s' }); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) h('rect', { x: i * 31, y: j * 39, width: 29, height: 37, rx: 4, fill: i === 2 && j === 0 ? C.cob : '#e3e8fa' }, g); label(78, 190, lang === 'ta' ? '(திங்கள், 3)' : '(Mon, 3)', 20, C.ink, 700).setAttribute('transform', 'translate(420,60)') } },
-    { say: T('And your cinema seat: (row, seat).', 'உங்கள் திரையரங்கு இருக்கையும்: (வரிசை, இருக்கை).'),
-      act() { const g = h('g', { transform: 'translate(610,60)', style: 'animation:pop .4s' }); h('rect', { width: 150, height: 156, rx: 14, fill: '#1b1f3f' }, g); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) h('rect', { x: 14 + i * 32, y: 22 + j * 32, width: 24, height: 22, rx: 5, fill: i === 2 && j === 1 ? C.ok : '#3a4180' }, g); label(75, 190, '(C, 7)', 22, C.ink, 700).setAttribute('transform', 'translate(610,60)') } },
+    { say: T('You use ordered pairs every day.', 'நாம் தினமும் வரிசைச் சோடிகளைப் பயன்படுத்துகிறோம்.', 'நாம daily ordered pairs use பண்றோம்.') },
+    { say: T('A chess square like e4 is the pair (e, 4).', 'சதுரங்கத்தில் e4 என்ற கட்டம் (e, 4) என்ற சோடி.', 'Chess-ல e4 square-ஏ ஒரு pair தான்: (e, 4).'),
+      act() { const g = h('g', { transform: 'translate(40,60)', style: 'animation:pop .4s' }); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) h('rect', { x: i * 26, y: j * 26, width: 26, height: 26, fill: (i + j) % 2 ? '#7a5a3a' : '#f0d9b5' }, g); h('rect', { x: 4 * 26, y: 2 * 26, width: 26, height: 26, fill: C.ver }, g); label(78, 190, '(e, 4)', 22, C.ink, 700, 'middle', g) } },
+    { say: T('Google Maps finds Madurai using the pair (latitude, longitude), about (9.9, 78.1).', 'கூகுள் மேப்ஸ் மதுரையை (அட்சரேகை, தீர்க்கரேகை) என்ற சோடியால் கண்டுபிடிக்கிறது: சுமார் (9.9, 78.1).', 'Google Maps மதுரையை (latitude, longitude) pair வெச்சு கண்டுபிடிக்குது: சுமார் (9.9, 78.1).'),
+      act() { const g = h('g', { transform: 'translate(230,60)', style: 'animation:pop .4s' }); h('rect', { width: 156, height: 156, rx: 14, fill: '#dff3e6' }, g); h('path', { d: 'M0 100 Q60 70 156 110', stroke: '#9fc6f5', 'stroke-width': 10, fill: 'none' }, g); h('path', { d: 'M78 30 a22 22 0 0 1 22 22 c0 18 -22 40 -22 40 s-22 -22 -22 -40 a22 22 0 0 1 22 -22z', fill: C.ver }, g); h('circle', { cx: 78, cy: 52, r: 8, fill: '#fff' }, g); label(78, 190, '(9.9, 78.1)', 20, C.ink, 700, 'middle', g) } },
+    { say: T('Your school timetable uses (day, period), like (Monday, 3).', 'பள்ளி கால அட்டவணை (நாள், பாடவேளை) பயன்படுத்துகிறது, (திங்கள், 3) போல.', 'School timetable-உம் (day, period) use பண்ணுது, like (Monday, 3).'),
+      act() { const g = h('g', { transform: 'translate(420,60)', style: 'animation:pop .4s' }); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) h('rect', { x: i * 31, y: j * 39, width: 29, height: 37, rx: 4, fill: i === 2 && j === 0 ? C.cob : '#e3e8fa' }, g); label(78, 190, tx(T('(Mon, 3)', '(திங்கள், 3)', '(Monday, 3)')), 20, C.ink, 700, 'middle', g) } },
+    { say: T('And your cinema seat: (row, seat).', 'உங்கள் திரையரங்கு இருக்கையும்: (வரிசை, இருக்கை).', 'உங்க cinema seat-உம்: (row, seat).'),
+      act() { const g = h('g', { transform: 'translate(610,60)', style: 'animation:pop .4s' }); h('rect', { width: 150, height: 156, rx: 14, fill: '#1b1f3f' }, g); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) h('rect', { x: 14 + i * 32, y: 22 + j * 32, width: 24, height: 22, rx: 5, fill: i === 2 && j === 1 ? C.ok : '#3a4180' }, g); label(75, 190, '(C, 7)', 22, C.ink, 700, 'middle', g) } },
   ],
 })
 
 // 7. Quiz
 S.push({
-  name: T('Quick quiz', 'வினாடி வினா'),
+  name: T('Quick quiz', 'வினாடி வினா', 'Quick quiz'),
   draw() { h('rect', { width: 800, height: 450, fill: '#eaf0ff' }) },
   steps: [
-    { say: T('Quick quiz! Three questions.', 'சிறு வினாடி வினா! மூன்று கேள்விகள்.') },
-    { quiz: { q: T('n(A) = 3 and n(B) = 4. What is n(A × B)?', 'n(A) = 3, n(B) = 4. n(A × B) என்ன?'), o: ['7', '12', '34'], a: 1, ex: T('3 × 4 = 12.', '3 × 4 = 12.') } },
-    { quiz: { q: T('A = {1, 2}, B = {a, b}. Which pair is in A × B?', 'A = {1, 2}, B = {a, b}. A × B இல் உள்ள சோடி எது?'), o: ['(a, 1)', '(2, b)', '(1, 2)'], a: 1, ex: T('First from A, second from B: (2, b).', 'முதல் A யிலிருந்து, இரண்டாவது B யிலிருந்து: (2, b).') } },
-    { quiz: { q: T('True or false: (4, 7) = (7, 4)', 'சரியா தவறா: (4, 7) = (7, 4)'), o: [T('True', 'சரி'), T('False', 'தவறு')], a: 1, ex: T('Order matters: 4 ≠ 7.', 'வரிசை முக்கியம்: 4 ≠ 7.') } },
+    { say: T('Quick quiz! Three questions.', 'சிறு வினாடி வினா! மூன்று கேள்விகள்.', 'Quick quiz! மூணு questions.') },
+    { quiz: { q: T('n(A) = 3 and n(B) = 4. What is n(A × B)?', 'n(A) = 3, n(B) = 4. n(A × B) என்ன?', 'n(A) = 3, n(B) = 4. அப்போ n(A × B) என்ன?'), o: ['7', '12', '34'], a: 1, ex: T('3 × 4 = 12.', '3 × 4 = 12.', '3 × 4 = 12.') } },
+    { quiz: { q: T('A = {1, 2}, B = {a, b}. Which pair is in A × B?', 'A = {1, 2}, B = {a, b}. A × B இல் உள்ள சோடி எது?', 'A = {1, 2}, B = {a, b}. A × B-ல இருக்கிற pair எது?'), o: ['(a, 1)', '(2, b)', '(1, 2)'], a: 1, ex: T('First from A, second from B: (2, b).', 'முதல் A யிலிருந்து, இரண்டாவது B யிலிருந்து: (2, b).', 'First A-ல இருந்து, second B-ல இருந்து: (2, b).') } },
+    { quiz: { q: T('True or false: (4, 7) = (7, 4)', 'சரியா தவறா: (4, 7) = (7, 4)', 'True-ஆ false-ஆ: (4, 7) = (7, 4)'), o: [T('True', 'சரி', 'True'), T('False', 'தவறு', 'False')], a: 1, ex: T('Order matters: 4 ≠ 7.', 'வரிசை முக்கியம்: 4 ≠ 7.', 'Order முக்கியம்: 4 ≠ 7.') } },
   ],
 })
 
 // 8. Summary
 S.push({
-  name: T('Remember', 'நினைவில் கொள்'),
+  name: T('Remember', 'நினைவில் கொள்', 'Remember'),
   draw() { h('rect', { width: 800, height: 450, fill: '#2346ff' }) },
   steps: [
-    { say: T('Remember: an ordered pair (a, b) has a fixed order. A × B is the set of all pairs with the first from A and the second from B. And n(A × B) = n(A) × n(B).', 'நினைவில் கொள்க: வரிசைச் சோடி (a, b) இல் வரிசை மாறாது. A × B என்பது முதல் உறுப்பு A யிலிருந்தும் இரண்டாம் உறுப்பு B யிலிருந்தும் வரும் எல்லாச் சோடிகளின் கணம். n(A × B) = n(A) × n(B).'),
+    { say: T('Remember: an ordered pair (a, b) has a fixed order. A × B is the set of all pairs with the first from A and the second from B. And n(A × B) = n(A) × n(B).', 'நினைவில் கொள்க: வரிசைச் சோடி (a, b) இல் வரிசை மாறாது. A × B என்பது முதல் உறுப்பு A யிலிருந்தும் இரண்டாம் உறுப்பு B யிலிருந்தும் வரும் எல்லாச் சோடிகளின் கணம். n(A × B) = n(A) × n(B).', 'Remember பண்ணிக்கோங்க: ordered pair (a, b)-ல order மாறாது. A × B-ங்கறது first A-ல இருந்து, second B-ல இருந்து வர்ற எல்லா pairs-ஓட set. n(A × B) = n(A) × n(B).'),
       act() {
-        const L = lang === 'ta' ? ['(a, b) ≠ (b, a): வரிசை முக்கியம்', 'A × B = {(a, b) : a ∈ A, b ∈ B}', 'n(A × B) = n(A) × n(B)'] : ['(a, b) ≠ (b, a): order matters', 'A × B = {(a, b) : a ∈ A, b ∈ B}', 'n(A × B) = n(A) × n(B)']
-        div('card', `<div class="big" style="margin-bottom:1.4cqw">${lang === 'ta' ? 'நினைவில் கொள்க' : 'Remember'}</div>` + L.map((x, i) => `<div class="mid" style="margin:.8cqw 0;animation:pop .4s ${i * .4}s both">✓ ${esc(x)}</div>`).join(''), 'left:14%;right:14%;top:12%')
+        const L = [tx(T('(a, b) ≠ (b, a): order matters', '(a, b) ≠ (b, a): வரிசை முக்கியம்', '(a, b) ≠ (b, a): order முக்கியம்')), 'A × B = {(a, b) : a ∈ A, b ∈ B}', 'n(A × B) = n(A) × n(B)']
+        div('card', `<div class="big" style="margin-bottom:1.4cqw">${esc(tx(T('Remember', 'நினைவில் கொள்க', 'Remember')))}</div>` + L.map((x, i) => `<div class="mid" style="margin:.8cqw 0;animation:pop .4s ${i * 0.4}s both">✓ ${esc(x)}</div>`).join(''), 'left:14%;right:14%;top:12%')
       } },
     { end: true },
   ],
 })
 
-/* ---------- engine ---------- */
-function chapters() {
-  $('#chap').innerHTML = S.map((s, i) => `<button data-i="${i}" class="${i === si ? 'on' : ''}" aria-label="${esc(tx(s.name))}"><i><b style="width:${i < si ? 100 : i === si ? Math.round(ki / s.steps.length * 100) : 0}%"></b></i><span class="${lang === 'ta' ? 'ta' : ''}">${esc(tx(s.name))}</span></button>`).join('')
-  $('#chap').querySelectorAll('button').forEach(b => b.onclick = () => { if (started) goScene(+b.dataset.i) })
-}
-function setCap(text, hint) { cap.innerHTML = `<span class="${lang === 'ta' ? 'ta' : ''}">${esc(text)}</span>` + (hint ? ` <span class="hint">${esc(hint)}</span>` : ''); cap.classList.toggle('ta', lang === 'ta') }
-function goScene(i) { if (naturalNext !== null) { natural = naturalNext; naturalNext = null; voiceNote() } token++; stopTimers(); hush(); si = Math.max(0, Math.min(S.length - 1, i)); ki = 0; clear(); S[si].draw(); playing = true; $('#play').textContent = '⏸'; runStep() }
-function nextStep() { ki++; runStep() }
-function runStep() {
-  const my = ++token; chapters(); turn(false)
-  const st = S[si].steps[ki]
-  if (!st) { if (si < S.length - 1) goScene(si + 1); return }
-  if (st.end) return finish()
-  if (st.act) st.act()
-  if (st.quiz) return quiz(st.quiz, my)
-  setCap(tx(st.say))
-  if (st.wait) {
-    let firstTry = true
-    const ctx = {
-      ok() { if (my !== token) return; turn(false); acts++; if (firstTry) right++; score(); setCap(lang === 'ta' ? 'சரி!' : 'Correct!'); speak(lang === 'ta' ? 'சரி!' : 'Correct!').then(() => { if (my === token) later(nextStep, 300) }) },
-      miss() { if (my !== token) return; firstTry = false; setCap(tx(st.say), tx(st.hint)); $('#stage').classList.remove('shake'); void $('#stage').offsetWidth; $('#stage').classList.add('shake'); if (st.hint) speak(tx(st.hint)) },
-    }
-    st.wait(ctx); later(() => my === token && turn(true), 200)
-    speak(tx(st.say))
-    return
-  }
-  narrate(my)
-}
-function narrate(my) {
-  const st = S[si].steps[ki]
-  speak(tx(st.say)).then(() => { if (my === token && playing) later(() => my === token && playing && nextStep(), 700) })
-}
-function quiz(q, my) {
-  turn(true)
-  setCap(tx(q.q))
-  const box = div('card quiz', `<div class="q">${esc(tx(q.q))}</div><div class="o">${q.o.map((o, i) => `<button data-i="${i}">${String.fromCharCode(65 + i)}. ${esc(tx(o))}</button>`).join('')}</div>`)
-  if (lang === 'ta') box.classList.add('ta')
-  speak(tx(q.q))
-  let first = true
-  box.querySelectorAll('button').forEach(b => b.onclick = () => {
-    const i = +b.dataset.i
-    if (i === q.a) {
-      b.classList.add('right'); box.querySelectorAll('button').forEach(x => x.disabled = true); turn(false); acts++; if (first) right++; score()
-      box.insertAdjacentHTML('beforeend', `<div class="ex">✓ ${esc(tx(q.ex))}</div>`)
-      setCap(tx(q.ex)); speak((lang === 'ta' ? 'சரி! ' : 'Correct! ') + tx(q.ex)).then(() => { if (my === token) later(nextStep, 900) })
-    } else { first = false; b.classList.add('wrong'); b.disabled = true; const m = lang === 'ta' ? 'மீண்டும் முயற்சி செய்யுங்கள்.' : 'Not quite. Try again.'; setCap(tx(q.q), m); speak(m) }
-  })
-}
-function finish() {
-  playing = false; $('#play').textContent = '↻'; chapters()
-  const msg = lang === 'ta' ? `பாடம் நிறைவு! ${acts} செயல்பாடுகளில் ${right} முதல் முயற்சியிலேயே சரி.` : `Lesson complete! You got ${right} of ${acts} right on the first try.`
-  ov.innerHTML = ''
-  div('card', `<div class="big">${esc(msg)}</div><div class="mid" style="margin-top:1.6cqw">${lang === 'ta' ? 'அடுத்து: பாடம் 2 · உறவுகள்' : 'Next: Lesson 2 · Relations'}</div><div style="margin-top:2cqw;display:flex;gap:1.2cqw;flex-wrap:wrap"><button id="again" style="font:inherit;font-size:2.4cqw;font-weight:700;border:0;border-radius:99px;padding:1.3cqw 3cqw;background:#ff4b33;color:#fff;cursor:pointer">↻ ${lang === 'ta' ? 'மீண்டும் பார்' : 'Watch again'}</button></div>`, 'left:12%;right:12%;top:20%')
-  $('#again').onclick = () => { right = 0; acts = 0; score(); goScene(0) }
-  setCap(msg); speak(lang === 'ta' ? 'பாடம் நிறைவு! அருமை!' : 'Lesson complete! Well done!')
-}
-function score() { $('#sc-r').textContent = right; $('#sc-t').textContent = acts }
-
-prepare()
-$('#go').onclick = () => { try { player.src = SILENT; player.play().catch(() => {}) } catch (e) {} started = true; $('#start').remove(); loadVoices(); voiceNote(); prepare(); goScene(0) }
-$('#play').onclick = () => {
-  if (!started) return $('#go').click()
-  if ($('#play').textContent === '↻') { right = 0; acts = 0; score(); return goScene(0) }
-  const st = S[si].steps[ki]
-  if (playing) { playing = false; token++; stopTimers(); hush(); $('#play').textContent = '▶' }
-  else { playing = true; $('#play').textContent = '⏸'; if (st && !st.wait && !st.quiz) narrate(++token); else if (st) { ki = ki; const k = ki; clear(); S[si].draw(); for (let j = 0; j < k; j++) S[si].steps[j].act?.(); runStep() } }
-}
-$('#prev').onclick = () => started && goScene(ki > 1 ? si : si - 1)
-$('#next').onclick = () => started && goScene(si + 1)
-const setLang = l => { lang = l; $('#l-en').classList.toggle('on', l === 'en'); $('#l-ta').classList.toggle('on', l === 'ta')
-  $('#ttl').textContent = l === 'ta' ? 'வரிசைச் சோடிகளும் கார்டீசியன் பெருக்கலும்' : 'Ordered pairs and Cartesian product'
-  $('#ttl').classList.toggle('ta', l === 'ta')
-  $('#sub').textContent = l === 'ta' ? '10ஆம் வகுப்பு கணிதம் · அலகு 1 உறவுகளும் சார்புகளும் · பாடம் 1 · சுமார் 6 நிமிடம்' : 'Class 10 Maths · Unit 1 Relations and Functions · Lesson 1 · about 6 minutes'
-  $('#sc-l').textContent = l === 'ta' ? 'முதல் முயற்சியில் சரி' : 'answered right first time'; $('#sc-l2').textContent = l === 'ta' ? 'செயல்பாடுகள் முடிந்தன' : 'activities done'
-  const sh = $('#st-h'), sp = $('#st-p'), go = $('#go'); if (sh) { sh.textContent = l === 'ta' ? 'வரிசை C, இருக்கை 7' : 'Row C, Seat 7'; sp.textContent = l === 'ta' ? 'ஊடாடும் வீடியோ பாடம். உங்கள் முறை வரும்போது நிற்கும்.' : "An interactive video lesson. It stops when it's your turn."; go.textContent = l === 'ta' ? '▶ பாடத்தைத் தொடங்கு' : '▶ Start the lesson' }
-  natural = false; voiceNote(); prepare(l); chapters(); if (started) goScene(si) }
-$('#l-en').onclick = () => setLang('en'); $('#l-ta').onclick = () => setLang('ta')
-$('#v-on').onclick = () => { voiceOn = true; $('#v-on').classList.add('on'); $('#v-off').classList.remove('on'); voiceNote() }
-$('#v-off').onclick = () => { voiceOn = false; hush(); $('#v-off').classList.add('on'); $('#v-on').classList.remove('on'); voiceNote() }
-document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click() })
-chapters()
+bootLesson({
+  title: T('Ordered pairs and Cartesian product', 'வரிசைச் சோடிகளும் கார்டீசியன் பெருக்கலும்', 'Ordered pairs & Cartesian product'),
+  sub: T('Class 10 Maths · Unit 1 Relations and Functions · Lesson 1 · about 6 minutes', '10ஆம் வகுப்பு கணிதம் · அலகு 1 உறவுகளும் சார்புகளும் · பாடம் 1 · சுமார் 6 நிமிடம்', 'Class 10 Maths · Unit 1 Relations & Functions · Lesson 1 · சுமார் 6 minutes'),
+  startTitle: T('Row C, Seat 7', 'வரிசை C, இருக்கை 7', 'Row C, Seat 7'),
+  next: T('Next: Lesson 2 · Relations', 'அடுத்து: பாடம் 2 · உறவுகள்', 'Next: Lesson 2 · Relations'),
+})
 }
 </script>
-</body></html>
+</body>
+</html>
