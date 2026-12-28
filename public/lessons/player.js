@@ -92,6 +92,7 @@ function unlockAudio() {
 }
 function playBuffer(ab, fin, fallback) {
   if (!actx) return fallback()
+  if (actx.state !== 'running') { try { actx.resume() } catch (e) {} } // iPad can pause audio after a notification or lock
   actx.decodeAudioData(ab.slice(0), (buf) => {
     try {
       if (curSrc) { try { curSrc.onended = null; curSrc.stop() } catch (e) {} }
@@ -112,11 +113,14 @@ function authToken() {
 function fetchVoice(text, l = lang) {
   const key = l + '|' + text
   if (audioCache.has(key)) return audioCache.get(key)
+  if (!natural) return Promise.resolve(null)
   const tok = authToken()
-  if (!tok || !natural) return Promise.resolve(null)
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000)
-  const p = fetch('/api/tts', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ text: spoken(text, l), lang: ttsLang(l) }) })
-    .then((r) => { clearTimeout(t); if (r.status !== 200) throw new Error(r.status); return r.arrayBuffer() })
+  const get = () => {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000)
+    return fetch('/api/tts', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: JSON.stringify({ text: spoken(text, l), lang: ttsLang(l) }) })
+      .then((r) => { clearTimeout(t); if (r.status !== 200) throw new Error(r.status); return r.arrayBuffer() })
+  }
+  const p = get().catch(() => new Promise((r) => setTimeout(r, 800)).then(get)) // one retry for a flaky network
     .then((ab) => ({ ab, url: URL.createObjectURL(new Blob([ab], { type: 'audio/mpeg' })) }))
     .catch(() => { audioCache.delete(key); return null })
   audioCache.set(key, p); return p
@@ -134,9 +138,9 @@ function allLines(l) {
 const prepRuns = {}
 function prepare(l = lang) { if (!prepRuns[l]) prepRuns[l] = prepareRun(l).finally(() => { prepRuns[l] = null }); return prepRuns[l] }
 async function prepareRun(l) {
-  const tok = authToken(); if (!tok) { voiceNote(); return }
+  const tok = authToken()
   try {
-    const r = await fetch('/api/tts/prepare', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ lang: ttsLang(l), texts: allLines(l) }) })
+    const r = await fetch('/api/tts/prepare', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: JSON.stringify({ lang: ttsLang(l), texts: allLines(l) }) })
     const d = await r.json(); prep[l] = d
     if (l === lang) { const ok = d.total > 0 && d.ready === d.total; if (!started || (si === 0 && ki === 0)) natural = ok; else if (ok !== natural) naturalNext = ok; voiceNote() }
   } catch (e) { voiceNote() }
