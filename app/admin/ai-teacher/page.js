@@ -132,6 +132,7 @@ export default function AiTeacherSettingsPage() {
         <div className="space-y-3">
           <KeyField name="GEMINI_API_KEY" label="Gemini API key" help="Powers the Live voice teacher. Stored securely on the server; students only receive a single-use token that expires in minutes." link="https://aistudio.google.com/apikey" status={data.keys.GEMINI_API_KEY} onSave={saveKey} onRemove={removeKey} onTest={testKey} />
           <KeyField name="ANTHROPIC_API_KEY" label="Claude API key" help="Powers the step-by-step teacher (text, photo and read-aloud answers)." link="https://console.anthropic.com/settings/keys" status={data.keys.ANTHROPIC_API_KEY} onSave={saveKey} onRemove={removeKey} onTest={testKey} />
+          <KeyField name="ELEVENLABS_API_KEY" label="ElevenLabs API key (lesson voice)" help="Natural teacher voice for video lessons in English and Tamil. When this key is saved, lessons are narrated with ElevenLabs; each line is recorded once and saved." link="https://elevenlabs.io/app/settings/api-keys" status={data.keys.ELEVENLABS_API_KEY} onSave={saveKey} onRemove={removeKey} onTest={testKey} />
         </div>
         <p className="text-xs text-brand-clay mt-3 flex items-start gap-1.5"><ShieldCheck className="w-4 h-4 text-green-600 flex-shrink-0" />Keys are checked with the provider before saving and are never shown again or sent to students&apos; devices. A key set as a Vercel environment variable takes priority.</p>
       </Card>
@@ -174,6 +175,20 @@ export default function AiTeacherSettingsPage() {
           <label className="block">
             <span className="text-xs font-medium text-brand-clay">Max minutes per session</span>
             <input type="number" min={2} max={30} value={form.liveMinutes} onChange={(e) => setForm({ ...form, liveMinutes: e.target.value })} className="mt-1 w-full px-3 py-2 border border-brand-grey rounded-lg" />
+          </label>
+        </div>
+      </Card>
+
+      <Card title="5. Video lesson voice (ElevenLabs)" className="mb-6">
+        <p className="text-xs text-brand-clay mb-3">Optional. Paste a voice ID from ElevenLabs (Voices → pick a voice → copy its ID). Leave empty to use a default voice. Changing a voice re-records lessons the next time they are opened.</p>
+        <div className="grid sm:grid-cols-2 gap-4 text-sm">
+          <label className="block">
+            <span className="text-xs font-medium text-brand-clay">English voice ID</span>
+            <input value={form.lessonVoiceEn || ''} onChange={(e) => setForm({ ...form, lessonVoiceEn: e.target.value.trim() })} placeholder="automatic" className="mt-1 w-full px-3 py-2 border border-brand-grey rounded-lg font-mono" />
+          </label>
+          <label className="block">
+            <span className="text-xs font-medium text-brand-clay">Tamil voice ID</span>
+            <input value={form.lessonVoiceTa || ''} onChange={(e) => setForm({ ...form, lessonVoiceTa: e.target.value.trim() })} placeholder="same as English" className="mt-1 w-full px-3 py-2 border border-brand-grey rounded-lg font-mono" />
           </label>
         </div>
       </Card>
